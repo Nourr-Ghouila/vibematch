@@ -29,6 +29,21 @@ I chose a hybrid approach because each recommendation method makes up for the we
 
 The results are combined into one final list, then re-ranked to keep it varied and avoid recommending only the most popular songs. I evaluate each model against simple baselines (most popular songs and random picks) to check that it actually adds value.
 
+## Data
+
+The song catalog comes from the [Spotify Dataset on Kaggle](https://www.kaggle.com/datasets/vatsalmavani/spotify-dataset): about 170,000 tracks released between 1921 and 2020, each described by its audio features. After cleaning (duplicates and tracks Spotify could not analyze removed), 164,656 songs remain.
+
+The `data/` folder is not on GitHub: download the CSV files from Kaggle and put them in `data/raw/Spotify/`, then run `notebooks/03_data_cleaning.ipynb` to recreate `data/processed/data_clean.csv`.
+
+Main limitations I keep in mind:
+
+- the catalog stops in 2020, so recent songs are missing;
+- many years have exactly 2,000 tracks, which suggests a cap per year, so a 1950s song is as present as a 2010s one, which is not how people listen today;
+- popularity was measured at one moment, so old tracks almost all have a very low score;
+- there is no genre per track, and old decades contain many audiobooks, which I flag so they can be excluded from recommendations.
+
+Every cleaning decision and the full analysis of these limits are in [notebooks/03_data_cleaning.ipynb](notebooks/03_data_cleaning.ipynb).
+
 ## Getting started
 
 ```bash
