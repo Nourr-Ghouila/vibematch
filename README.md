@@ -4,7 +4,22 @@ VibeMatch is a hybrid music recommendation system I'm building as my final proje
 
 It started from a simple frustration: with millions of songs available, I keep going back to the same artists, and generic playlists like "Top 50" are the same for everyone. They don't know what I like, and they don't know my mood. With VibeMatch, I want to find songs that match my vibe: ones that sound like a track I love, that people with similar taste enjoy, or that fit how I feel right now, even on my very first visit.
 
-> Project in progress.
+## Project status
+
+The project is in progress. Here is where each part stands:
+
+| Part | Status |
+|---|---|
+| Data loading and cleaning | Done |
+| Exploratory data analysis | In progress |
+| More like this (audio similarity) and instant start | Planned |
+| For you (collaborative filtering) | Planned |
+| Hybrid ranking, variety slider, explanations and feedback | Planned |
+| Evaluation against baselines | Planned |
+| Web app and Insights | Planned |
+| Mood playlists | Planned (optional) |
+| Mood search | Planned (optional) |
+| Genre detection | Planned (optional) |
 
 ## Features
 
@@ -58,6 +73,8 @@ pip install -r requirements.txt
 ```
 
 The main catalog comes from the [Spotify Dataset on Kaggle](https://www.kaggle.com/datasets/vatsalmavani/spotify-dataset). The CSV files go in `data/raw/Spotify/`.
+
+The training script and the app are not built yet. Once they are, they will run with:
 
 ```bash
 python src/train.py             # trains and saves the models
