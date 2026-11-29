@@ -74,6 +74,8 @@ pip install -r requirements.txt
 
 The main catalog comes from the [Spotify Dataset on Kaggle](https://www.kaggle.com/datasets/vatsalmavani/spotify-dataset). The CSV files go in `data/raw/Spotify/`.
 
+The training script and the app are not built yet. Once they are, they will run with:
+
 ```bash
 python src/train.py             # trains and saves the models
 streamlit run app/app.py        # launches the app
