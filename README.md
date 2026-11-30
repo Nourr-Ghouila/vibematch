@@ -11,7 +11,7 @@ The project is in progress. Here is where each part stands:
 | Part | Status |
 |---|---|
 | Data loading and cleaning | Done |
-| Exploratory data analysis | In progress |
+| Exploratory data analysis | Done |
 | More like this (audio similarity) and instant start | Planned |
 | For you (collaborative filtering) | Planned |
 | Hybrid ranking, variety slider, explanations and feedback | Planned |
