@@ -30,3 +30,6 @@ Thumbs.db
 
 # Secrets (clés API)
 .env
+
+# Notes personnelles (locales)
+docs/NOTIONS.md
