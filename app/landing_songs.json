@@ -1,0 +1,226 @@
+[
+ {
+  "row": 6764,
+  "name": "Johnny B. Goode",
+  "artist": "Chuck Berry",
+  "year": 1959,
+  "genre": "rock"
+ },
+ {
+  "row": 8729,
+  "name": "Here Comes The Sun - Remastered 2009",
+  "artist": "The Beatles",
+  "year": 1969,
+  "genre": "rock"
+ },
+ {
+  "row": 10297,
+  "name": "Dreams - 2004 Remaster",
+  "artist": "Fleetwood Mac",
+  "year": 1977,
+  "genre": "rock"
+ },
+ {
+  "row": 11863,
+  "name": "Take on Me",
+  "artist": "a-ha",
+  "year": 1985,
+  "genre": "indie"
+ },
+ {
+  "row": 13822,
+  "name": "Gangsta's Paradise",
+  "artist": "Coolio",
+  "year": 1995,
+  "genre": "hip-hop"
+ },
+ {
+  "row": 14810,
+  "name": "In the End",
+  "artist": "Linkin Park",
+  "year": 2000,
+  "genre": "metal"
+ },
+ {
+  "row": 18521,
+  "name": "Watermelon Sugar",
+  "artist": "Harry Styles",
+  "year": 2019,
+  "genre": "pop"
+ },
+ {
+  "row": 18723,
+  "name": "Dakiti",
+  "artist": "Bad Bunny",
+  "year": 2020,
+  "genre": "latin"
+ },
+ {
+  "row": 6365,
+  "name": "Dream A Little Dream Of Me - Single Version",
+  "artist": "Ella Fitzgerald",
+  "year": 1957,
+  "genre": "jazz"
+ },
+ {
+  "row": 8331,
+  "name": "Ain't No Mountain High Enough",
+  "artist": "Marvin Gaye",
+  "year": 1967,
+  "genre": "soul"
+ },
+ {
+  "row": 9314,
+  "name": "Rocket Man (I Think It's Going To Be A Long, Long Time)",
+  "artist": "Elton John",
+  "year": 1972,
+  "genre": "pop"
+ },
+ {
+  "row": 11283,
+  "name": "Billie Jean",
+  "artist": "Michael Jackson",
+  "year": 1982,
+  "genre": "pop"
+ },
+ {
+  "row": 14221,
+  "name": "Bitter Sweet Symphony",
+  "artist": "The Verve",
+  "year": 1997,
+  "genre": "indie"
+ },
+ {
+  "row": 15207,
+  "name": "'Till I Collapse",
+  "artist": "Eminem",
+  "year": 2002,
+  "genre": "hip-hop"
+ },
+ {
+  "row": 18540,
+  "name": "Breaking Me",
+  "artist": "Topic",
+  "year": 2019,
+  "genre": "electronic"
+ },
+ {
+  "row": 18718,
+  "name": "Mood (feat. iann dior)",
+  "artist": "24kGoldn",
+  "year": 2020,
+  "genre": "hip-hop"
+ },
+ {
+  "row": 6762,
+  "name": "Big Iron",
+  "artist": "Marty Robbins",
+  "year": 1959,
+  "genre": "country"
+ },
+ {
+  "row": 8330,
+  "name": "Brown Eyed Girl",
+  "artist": "Van Morrison",
+  "year": 1967,
+  "genre": "folk"
+ },
+ {
+  "row": 10490,
+  "name": "September",
+  "artist": "Earth, Wind & Fire",
+  "year": 1978,
+  "genre": "soul"
+ },
+ {
+  "row": 11286,
+  "name": "Should I Stay or Should I Go - Remastered",
+  "artist": "The Clash",
+  "year": 1982,
+  "genre": "punk"
+ },
+ {
+  "row": 14613,
+  "name": "No Scrubs",
+  "artist": "TLC",
+  "year": 1999,
+  "genre": "soul"
+ },
+ {
+  "row": 16379,
+  "name": "I'm Yours",
+  "artist": "Jason Mraz",
+  "year": 2008,
+  "genre": "folk"
+ },
+ {
+  "row": 18520,
+  "name": "Sofia",
+  "artist": "Clairo",
+  "year": 2019,
+  "genre": "indie"
+ },
+ {
+  "row": 18730,
+  "name": "Dynamite",
+  "artist": "BTS",
+  "year": 2020,
+  "genre": "k-pop"
+ },
+ {
+  "row": 5567,
+  "name": "Claire de lune",
+  "artist": "Claude Debussy",
+  "year": 1953,
+  "genre": "classical"
+ },
+ {
+  "row": 6952,
+  "name": "At Last",
+  "artist": "Etta James",
+  "year": 1960,
+  "genre": "blues"
+ },
+ {
+  "row": 10305,
+  "name": "Three Little Birds",
+  "artist": "Bob Marley & The Wailers",
+  "year": 1977,
+  "genre": "reggae"
+ },
+ {
+  "row": 11864,
+  "name": "Just the Two of Us (feat. Bill Withers)",
+  "artist": "Grover Washington, Jr.",
+  "year": 1985,
+  "genre": "jazz"
+ },
+ {
+  "row": 13628,
+  "name": "Basket Case",
+  "artist": "Green Day",
+  "year": 1994,
+  "genre": "punk"
+ },
+ {
+  "row": 15790,
+  "name": "Feel Good Inc.",
+  "artist": "Gorillaz",
+  "year": 2005,
+  "genre": "electronic"
+ },
+ {
+  "row": 18621,
+  "name": "Tusa",
+  "artist": "KAROL G",
+  "year": 2019,
+  "genre": "latin"
+ },
+ {
+  "row": 18767,
+  "name": "Head & Heart (feat. MNEK)",
+  "artist": "Joel Corry",
+  "year": 2020,
+  "genre": "electronic"
+ }
+]

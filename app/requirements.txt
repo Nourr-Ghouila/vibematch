@@ -1,0 +1,8 @@
+# Only what the online app needs, so the server doesn't install PyTorch or FAISS.
+# The full list for the notebooks and the models is in the requirements.txt at the project root.
+flask==3.1.3
+gunicorn==27.0.1
+pandas==3.1.1
+numpy==2.5.5
+pyarrow==26.0.1
+requests==2.34.2

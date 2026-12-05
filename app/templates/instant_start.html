@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% from "_songs.html" import search_box, song_tile, song_grid %}
+
+{% block title %}Instant start{% endblock %}
+
+{% block content %}
+  {% set picked_rows = picked | map(attribute='row') | list %}
+  {% set picked_text = picked_rows | join(',') %}
+
+  <section class="intro">
+    <h2>Instant start</h2>
+    <p>New here? Pick {{ songs_to_start }} songs you like and get recommendations right away, with no listening history needed.</p>
+  </section>
+
+  {% if picked %}
+    <section aria-labelledby="picked-title">
+      <h3 id="picked-title" class="section-label">Your songs ({{ picked|length }}/{{ songs_to_start }})</h3>
+      <div class="tiles">
+        {% for song in picked %}
+          {% set others = picked_rows | reject('equalto', song.row) | join(',') %}
+          {{ song_tile(song, remove_url=url_for('instant_start', songs=others) if others else url_for('instant_start')) }}
+        {% endfor %}
+      </div>
+    </section>
+  {% endif %}
+
+  {% if picked|length < songs_to_start %}
+    {% set prefix = picked_text ~ ',' if picked_text else '' %}
+    {{ search_box(url_for('instant_start'), "Add song " ~ (picked|length + 1) ~ " of " ~ songs_to_start, query, matches,
+                  url_for('instant_start') ~ "?songs=" ~ prefix ~ "{row}",
+                  hidden={'songs': picked_text} if picked_text else {}) }}
+  {% else %}
+    {% if spread_warning %}
+      <p class="notice"><span class="icon" aria-hidden="true">info</span>
+        Your {{ songs_to_start }} songs sound quite different, so the list leans toward the two closest ones.</p>
+    {% endif %}
+
+    <section aria-labelledby="results-title">
+      <div class="section-head">
+        <h3 id="results-title">Your first recommendations</h3>
+        <a class="button button-quiet" href="{{ url_for('instant_start') }}">
+          <span class="icon" aria-hidden="true">refresh</span>Start over</a>
+      </div>
+      {{ song_grid(recommendations) }}
+    </section>
+  {% endif %}
+{% endblock %}

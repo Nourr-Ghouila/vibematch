@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% from "_songs.html" import search_box, song_tile, song_grid %}
+
+{% block title %}More like this{% endblock %}
+
+{% block content %}
+  <section class="intro">
+    <h2>More like this</h2>
+    <p>Pick a song you love: VibeMatch finds songs that sound like it, from any artist and any decade.</p>
+  </section>
+
+  {{ search_box(url_for('more_like_this'), "Search for a song", query, matches,
+                url_for('more_like_this') ~ "?song={row}") }}
+
+  {% if chosen %}
+    <section aria-labelledby="chosen-title">
+      <h3 id="chosen-title" class="section-label">Your song</h3>
+      <div class="tiles">{{ song_tile(chosen) }}</div>
+    </section>
+
+    <section aria-labelledby="results-title">
+      <h3 id="results-title">Songs with the same vibe</h3>
+      {{ song_grid(recommendations) }}
+    </section>
+  {% elif not query %}
+    <p class="muted">For example, try <em>Billie Jean</em>, <em>Bohemian Rhapsody</em> or an artist you like.</p>
+  {% endif %}
+{% endblock %}

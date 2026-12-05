@@ -1,0 +1,376 @@
+/* VibeMatch: one accent color per mode, rounded cards, big covers and a lot of space.
+   Contrast checked (WCAG AA is 4.5:1): text 13:1 or more in both modes, accent 5.7:1 (light) and 8.3:1 (dark). */
+
+/* light mode: lavender white, blue-violet accent */
+:root {
+  color-scheme: light;
+  --bg: #F7F5FF;
+  --surface: #FFFFFF;
+  --field: #ECE8FC;
+  --text: #1D1A39;
+  --muted: #5B5680;
+  --border: #DAD4F5;
+  --accent: #5847E0;
+  --accent-soft: #E7E3FD;
+  --on-accent: #FFFFFF;
+  --radius-card: 22px;
+  --radius-cover: 16px;
+  /* the side space grows with the screen: 16 px on a phone, up to 96 px on a big screen */
+  --gutter: clamp(16px, 5vw, 96px);
+  --page-width: 1680px;
+}
+
+/* dark mode: night blue (not black), turquoise accent.
+   Text on the turquoise is dark, because white on turquoise is too weak (2.2:1). */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --bg: #0E1626;
+    --surface: #16233A;
+    --field: #1C2B45;
+    --text: #E6ECF6;
+    --muted: #A3AFC4;
+    --border: #2A3A55;
+    --accent: #2CC4B5;
+    --accent-soft: #173B45;
+    --on-accent: #0E1626;
+  }
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #0E1626;
+  --surface: #16233A;
+  --field: #1C2B45;
+  --text: #E6ECF6;
+  --muted: #A3AFC4;
+  --border: #2A3A55;
+  --accent: #2CC4B5;
+  --accent-soft: #173B45;
+  --on-accent: #0E1626;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: "Manrope", system-ui, sans-serif;
+  font-size: 1.125rem;
+  line-height: 1.6;
+}
+
+h1, h2, h3, .brand { font-family: "Space Grotesk", "Manrope", sans-serif; line-height: 1.1; }
+h2 { font-size: clamp(2.2rem, 4.5vw, 3.2rem); margin: 0 0 0.75rem; letter-spacing: -0.015em; }
+h3 { font-size: clamp(1.4rem, 2.2vw, 1.75rem); margin: 3.5rem 0 1.25rem; }
+p { margin: 0 0 0.6rem; }
+a { color: var(--accent); }
+img { display: block; max-width: 100%; }
+
+.icon {
+  font-family: "Material Symbols Rounded";
+  font-size: 1.25em;
+  line-height: 1;
+  font-weight: normal;
+  font-style: normal;
+  vertical-align: -0.2em;
+  user-select: none;
+}
+
+.muted { color: var(--muted); }
+.small { font-size: 0.9rem; }
+.visually-hidden {
+  position: absolute; width: 1px; height: 1px; overflow: hidden;
+  clip: rect(0 0 0 0); white-space: nowrap;
+}
+
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 6px; }
+
+.skip-link { position: absolute; left: -999px; }
+.skip-link:focus { left: var(--gutter); top: 1rem; background: var(--surface); padding: 0.5rem 1rem; z-index: 10; }
+
+/* the page uses the whole width of the screen, centered, up to a very large screen */
+.site-header, main, .site-footer {
+  width: 100%;
+  max-width: var(--page-width);
+  margin: 0 auto;
+  padding-left: var(--gutter);
+  padding-right: var(--gutter);
+}
+
+/* header: the name, the menu and the theme switch on one line; on a small screen the menu goes below */
+.site-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1rem 2rem;
+  padding-top: 1.75rem;
+}
+.brand {
+  font-size: 1.75rem;
+  font-weight: 700;
+  color: var(--text);
+  text-decoration: none;
+  letter-spacing: -0.02em;
+}
+.theme-toggle {
+  flex: none;
+  margin-left: auto;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+  font-size: 1rem;
+  cursor: pointer;
+}
+.theme-toggle .icon-light { display: none; }
+:root[data-theme="dark"] .theme-toggle .icon-light { display: inline; }
+:root[data-theme="dark"] .theme-toggle .icon-dark { display: none; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .theme-toggle .icon-light { display: inline; }
+  :root:not([data-theme="light"]) .theme-toggle .icon-dark { display: none; }
+}
+
+/* the menu scrolls sideways on a small screen instead of making the whole page wider */
+.menu {
+  order: 3;
+  flex: 1 1 100%;
+  display: flex;
+  gap: 0.5rem;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+@media (min-width: 1100px) {
+  .menu { order: 0; flex: 1 1 auto; justify-content: center; }
+  .theme-toggle { margin-left: 0; }
+}
+.menu a {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  flex: none;
+  padding: 0.6rem 1.1rem;
+  border-radius: 999px;
+  color: var(--muted);
+  text-decoration: none;
+  font-weight: 600;
+  font-size: 1rem;
+}
+.menu a:hover { color: var(--text); background: var(--field); }
+.menu a[aria-current="page"] { color: var(--accent); background: var(--accent-soft); }
+
+main { padding-top: 4rem; padding-bottom: 6rem; }
+.intro { max-width: 62ch; margin-bottom: 2.5rem; }
+.intro p { font-size: 1.2rem; }
+
+/* home page: big centered title, hook, search and a wall of covers */
+.hero {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding: clamp(2rem, 7vh, 5rem) 0 clamp(3rem, 8vh, 6rem);
+}
+.hero-title {
+  font-size: clamp(3.5rem, 11vw, 8.5rem);
+  font-weight: 700;
+  letter-spacing: -0.04em;
+  margin: 0;
+}
+.hero-hook {
+  font-family: "Space Grotesk", "Manrope", sans-serif;
+  font-size: clamp(1.5rem, 3.2vw, 2.4rem);
+  font-weight: 600;
+  color: var(--accent);
+  margin: 0.75rem 0 0.5rem;
+}
+.hero-text { font-size: clamp(1.1rem, 1.8vw, 1.35rem); color: var(--muted); max-width: 46ch; margin-bottom: 2.75rem; }
+.hero .search { width: 100%; text-align: left; }
+
+.wall-title { font-size: clamp(1.4rem, 2.2vw, 1.75rem); text-align: center; margin-bottom: 2rem; }
+.covers {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  /* 24 covers: 2, 3, 4 or 6 columns always give full rows */
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(1rem, 2vw, 1.75rem);
+}
+@media (min-width: 560px) { .covers { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (min-width: 820px) { .covers { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+@media (min-width: 1150px) { .covers { grid-template-columns: repeat(6, minmax(0, 1fr)); } }
+.covers a { display: block; color: var(--text); text-decoration: none; }
+.covers img {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1;
+  object-fit: cover;
+  border-radius: var(--radius-cover);
+  transition: transform 0.2s ease;
+}
+.covers a:hover img, .covers a:focus-visible img { transform: translateY(-4px); }
+.cover-name, .cover-artist {
+  display: block;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.cover-name { font-weight: 700; font-size: 1rem; margin-top: 0.6rem; }
+.cover-artist { color: var(--muted); font-size: 0.9rem; }
+@media (prefers-reduced-motion: reduce) { .covers img { transition: none; } }
+
+/* buttons */
+.button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  border: none;
+  border-radius: 999px;
+  padding: 0.65rem 1.3rem;
+  background: var(--accent);
+  color: var(--on-accent);
+  font: inherit;
+  font-size: 1rem;
+  font-weight: 700;
+  text-decoration: none;
+  cursor: pointer;
+}
+.button-quiet { background: var(--field); color: var(--text); }
+
+/* search box and suggestions */
+.search { position: relative; max-width: 720px; margin-bottom: 2rem; }
+.search label { display: block; font-weight: 600; margin-bottom: 0.5rem; }
+.search-field {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.35rem 0.35rem 0.35rem 1.2rem;
+  background: var(--field);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+}
+.search-field:focus-within { border-color: var(--accent); }
+.search-field .icon { color: var(--muted); }
+.search-field input {
+  flex: 1;
+  min-width: 0;
+  border: none;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  padding: 0.55rem 0;
+}
+.search-field input:focus { outline: none; }
+.search-field input::placeholder { color: var(--muted); }
+
+/* the big search of the home page */
+.search-large { max-width: 820px; margin: 0 auto; }
+.search-large .search-field { padding: 0.5rem 0.5rem 0.5rem 1.6rem; box-shadow: 0 10px 40px -18px var(--accent); }
+.search-large .search-field input { font-size: clamp(1.1rem, 2vw, 1.35rem); padding: 0.8rem 0; }
+.search-large .button { padding: 0.9rem 1.8rem; font-size: 1.1rem; }
+
+.suggestions {
+  list-style: none;
+  margin: 0.6rem 0 0;
+  padding: 0.4rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card);
+  max-height: 24rem;
+  overflow-y: auto;
+}
+.suggestions a {
+  display: flex;
+  flex-direction: column;
+  padding: 0.6rem 0.9rem;
+  border-radius: 14px;
+  color: var(--text);
+  text-decoration: none;
+}
+.suggestions a:hover, .suggestions a:focus-visible { background: var(--accent-soft); }
+.suggestion-name { font-weight: 600; }
+.suggestions .muted { font-size: 0.9rem; }
+
+/* the songs the visitor picked */
+.section-label { font-size: 1.05rem; color: var(--muted); margin: 2.5rem 0 1rem; }
+.tiles { display: flex; flex-wrap: wrap; gap: 1.25rem; }
+.tile {
+  display: flex;
+  align-items: center;
+  gap: 1.1rem;
+  flex: 1 1 320px;
+  max-width: 460px;
+  padding: 0.9rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card);
+}
+.tile img { width: 96px; height: 96px; border-radius: var(--radius-cover); object-fit: cover; flex: none; }
+.tile-text { flex: 1; min-width: 0; }
+.tile audio { margin-top: 0.4rem; }
+.remove { align-self: flex-start; color: var(--muted); padding: 0.2rem; border-radius: 50%; }
+.remove:hover { color: var(--text); background: var(--field); }
+
+/* the recommended songs: big covers in a grid that goes down to one column on a phone */
+.section-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem; }
+.section-head h3 { margin-bottom: 1.25rem; }
+.grid {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  /* at least 320 px per card: 3 to 4 big covers per row on a computer, 1 on a phone */
+  grid-template-columns: repeat(auto-fill, minmax(min(320px, 100%), 1fr));
+  gap: 2rem;
+}
+.card {
+  display: flex;
+  flex-direction: column;
+  padding: 1rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card);
+}
+.card img { width: 100%; height: auto; aspect-ratio: 1; object-fit: cover; border-radius: var(--radius-cover); }
+.card-body { display: flex; flex-direction: column; flex: 1; padding: 1.1rem 0.25rem 0.25rem; }
+.song-name { font-weight: 700; font-size: 1.15rem; overflow-wrap: anywhere; }
+.because { margin: 0.6rem 0 1.1rem; display: flex; gap: 0.45rem; }
+.because .icon { color: var(--accent); }
+.card audio { margin-top: auto; }
+audio { width: 100%; height: 42px; }
+
+.notice {
+  display: flex;
+  gap: 0.6rem;
+  margin-top: 1.75rem;
+  max-width: 720px;
+  padding: 1rem 1.25rem;
+  background: var(--accent-soft);
+  border-radius: var(--radius-card);
+}
+.notice .icon { color: var(--accent); }
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.35rem 0.9rem;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-weight: 600;
+  font-size: 0.95rem;
+  margin: 0.5rem 0 1.5rem;
+}
+
+/* footer: small, discreet and centered */
+.site-footer {
+  padding-top: 2rem;
+  padding-bottom: 2.5rem;
+  text-align: center;
+  color: var(--muted);
+  font-size: 0.85rem;
+}

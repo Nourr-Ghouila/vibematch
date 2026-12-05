@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+
+{% block title %}{{ title }}{% endblock %}
+
+{% block content %}
+  <section class="intro coming-soon">
+    <h2>{{ title }}</h2>
+    <p class="badge"><span class="icon" aria-hidden="true">schedule</span>Coming soon</p>
+    <p>{{ what }}</p>
+    <p class="muted">{{ how }}</p>
+  </section>
+{% endblock %}
