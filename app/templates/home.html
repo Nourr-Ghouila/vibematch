@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% from "_songs.html" import search_box %}
+
+{% block title %}Find songs that match your vibe{% endblock %}
+{% block main_class %}home{% endblock %}
+
+{% block content %}
+  <section class="hero">
+    <h1 class="hero-title">VibeMatch</h1>
+    <p class="hero-hook">Find songs that match your vibe.</p>
+    <p class="hero-text">Pick a song you love and discover tracks that sound like it, from any artist and any decade.</p>
+
+    {{ search_box(url_for('more_like_this'), "Search for a song", "", [],
+                  url_for('more_like_this') ~ "?song={row}", large=True) }}
+  </section>
+
+  {% if covers %}
+    <section class="cover-wall" aria-labelledby="wall-title">
+      <h2 id="wall-title" class="wall-title">Or start from one of these</h2>
+      <ul class="covers">
+        {% for song in covers %}
+          <li>
+            <a href="{{ url_for('more_like_this', song=song.row) }}">
+              <img src="{{ song.cover }}" alt="" width="250" height="250" loading="lazy">
+              <span class="cover-name">{{ song.name }}</span>
+              <span class="cover-artist">{{ song.artists }} · {{ song.year }}</span>
+            </a>
+          </li>
+        {% endfor %}
+      </ul>
+    </section>
+  {% endif %}
+{% endblock %}

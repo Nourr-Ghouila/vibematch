@@ -33,3 +33,6 @@ Thumbs.db
 
 # Notes personnelles (locales)
 docs/NOTIONS.md
+
+# Light catalog used by the app (made by src/build_app_data.py), needed online
+!app/catalog.parquet

@@ -16,7 +16,8 @@ The project is in progress. Here is where each part stands:
 | For you (collaborative filtering) | Planned |
 | Hybrid ranking, variety slider, explanations and feedback | Planned |
 | Evaluation against baselines | Planned |
-| Web app and Insights | Planned |
+| Web app (Flask) | In progress: More like this and Instant start work |
+| Insights | Planned |
 | Mood playlists | Planned (optional) |
 | Mood search | Planned (optional) |
 | Genre detection | Planned (optional) |
@@ -74,12 +75,14 @@ pip install -r requirements.txt
 
 The main catalog comes from the [Spotify Dataset on Kaggle](https://www.kaggle.com/datasets/vatsalmavani/spotify-dataset). The CSV files go in `data/raw/Spotify/`.
 
-The training script and the app are not built yet. Once they are, they will run with:
+To launch the web app on your computer:
 
 ```bash
-python src/train.py             # trains and saves the models
-streamlit run app/app.py        # launches the app
+python src/build_app_data.py          # builds the light catalog used by the app (after notebook 03)
+flask --app app.server run            # then open http://127.0.0.1:5000
 ```
+
+The training script for the other recommenders is not built yet.
 
 ## Tech stack
 
@@ -88,13 +91,15 @@ streamlit run app/app.py        # launches the app
 - **Deep learning**: PyTorch, librosa (mel-spectrograms, CNN, transfer learning)
 - **NLP**: sentence-transformers, FAISS
 - **Visualization**: Matplotlib, Seaborn, Plotly, Tableau Public
-- **App**: Streamlit
+- **Web app**: Flask, Jinja HTML templates, CSS and a little JavaScript (light and dark mode), Deezer API for covers and 30-second previews
+
+The project specification planned a Streamlit app. On my instructor's advice, I built it with Flask instead: it is a real web framework used in companies, and it lets me design my own interface, with a light and dark mode and shareable links, which Streamlit did not allow.
 
 ## Project structure
 
 ```
 vibematch/
-├── app/            Streamlit app
+├── app/            Flask web app (server, HTML templates, CSS, JavaScript)
 ├── src/            data loading, preparation, recommendation engine
 ├── notebooks/      my exploration and modeling choices
 ├── models/         trained models
