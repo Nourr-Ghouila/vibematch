@@ -13,7 +13,7 @@ The project is in progress. Here is where each part stands:
 | Data loading and cleaning | Done |
 | Exploratory data analysis | Done |
 | More like this (audio similarity) and instant start | Done |
-| For you (collaborative filtering) | Planned |
+| For you (collaborative filtering) | In progress: Last.fm listens matched to the catalog |
 | Hybrid ranking, variety slider, explanations and feedback | Planned |
 | Evaluation against baselines | Planned |
 | Web app (Flask) | In progress: More like this and Instant start work |
