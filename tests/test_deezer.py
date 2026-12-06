@@ -3,7 +3,8 @@ import requests
 
 from src import deezer
 
-TRACK = {"artist": {"name": "Radiohead"}, "album": {"cover_big": "cover.jpg"}, "preview": "", "link": "deezer.com/1"}
+TRACK = {"artist": {"name": "Radiohead"}, "album": {"cover_medium": "cover.jpg", "cover_big": "big.jpg"},
+         "preview": "", "link": "deezer.com/1"}
 
 
 class FakeResponse:
@@ -38,7 +39,7 @@ def test_found_with_the_exact_search():
     found = deezer.search_track("Reckoner", "Radiohead", session)
 
     # an empty preview becomes None, so the page shows no play button
-    assert found == {"cover": "cover.jpg", "preview": None, "link": "deezer.com/1"}
+    assert found == {"cover": "cover.jpg", "cover_big": "big.jpg", "preview": None, "link": "deezer.com/1"}
     assert session.queries == ['artist:"Radiohead" track:"Reckoner"']
 
 

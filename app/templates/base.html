@@ -14,22 +14,23 @@
   </script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap">
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400,0,0&icon_names=bolt,close,dark_mode,favorite,graphic_eq,group,info,light_mode,person,refresh,search&display=block">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@125,600&family=Manrope:wght@400;500;600&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400,0,0&icon_names=bolt,close,dark_mode,favorite,graphic_eq,group,info,light_mode,pause,person,play_arrow,refresh,search&display=block">
   <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
-  <link rel="icon" href="{{ url_for('static', filename='img/default_cover.png') }}">
+  <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='img/logo.svg') }}">
 </head>
 <body>
   <a class="skip-link" href="#content">Skip to content</a>
 
   <header class="site-header">
-    <a class="brand" href="{{ url_for('home') }}" {% if request.endpoint == 'home' %}aria-current="page"{% endif %}>VibeMatch</a>
+    <a class="brand" href="{{ url_for('home') }}" {% if request.endpoint == 'home' %}aria-current="page"{% endif %}>
+      <svg class="logo" width="26" height="26" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M4 6 L16 27 L28 6"/><path d="M9.5 6 L16 17.5 L22.5 6"/><path d="M15 6 L16 8 L17 6"/>
+      </svg>VibeMatch</a>
 
     <nav class="menu" aria-label="Pages">
       {% for endpoint, title, icon in menu %}
-        <a href="{{ url_for(endpoint) }}" {% if request.endpoint == endpoint %}aria-current="page"{% endif %}>
-          <span class="icon" aria-hidden="true">{{ icon }}</span>{{ title }}
-        </a>
+        <a href="{{ url_for(endpoint) }}" {% if request.endpoint == endpoint %}aria-current="page"{% endif %}>{{ title }}</a>
       {% endfor %}
     </nav>
 
@@ -44,8 +45,15 @@
   </main>
 
   <footer class="site-footer">
-    <p>Made by Nour Ghouila · Music data from Deezer</p>
+    <p>Nour Ghouila · <a href="https://github.com/Nourr-Ghouila/vibematch">Code on GitHub</a> · Covers and previews from Deezer</p>
   </footer>
+
+  {# shown only while a preview plays #}
+  <div class="now-playing" data-now-playing hidden>
+    <img src="" alt="" width="40" height="40" data-now-cover>
+    <p><span class="now-title" data-now-title></span><span class="muted" data-now-artist></span></p>
+    <button class="play" type="button" data-now-pause aria-label="Pause"><span class="icon" aria-hidden="true">pause</span></button>
+  </div>
 
   <script src="{{ url_for('static', filename='js/app.js') }}" defer></script>
 </body>

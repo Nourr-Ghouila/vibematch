@@ -1,33 +1,52 @@
 {% extends "base.html" %}
-{% from "_songs.html" import search_box %}
+{% from "_songs.html" import search_box, song_grid, song_row %}
 
-{% block title %}Find songs that match your vibe{% endblock %}
+{% block title %}Find your next song{% endblock %}
 {% block main_class %}home{% endblock %}
 
 {% block content %}
-  <section class="hero">
-    <h1 class="hero-title">VibeMatch</h1>
-    <p class="hero-hook">Find songs that match your vibe.</p>
-    <p class="hero-text">Pick a song you love and discover tracks that sound like it, from any artist and any decade.</p>
-
+  <section class="page-head" aria-labelledby="home-title">
+    <h1 id="home-title">Find your next song</h1>
     {{ search_box(url_for('more_like_this'), "Search for a song", "", [],
-                  url_for('more_like_this') ~ "?song={row}", large=True) }}
+                  url_for('more_like_this') ~ "?song={row}") }}
   </section>
 
-  {% if covers %}
-    <section class="cover-wall" aria-labelledby="wall-title">
-      <h2 id="wall-title" class="wall-title">Or start from one of these</h2>
-      <ul class="covers">
-        {% for song in covers %}
-          <li>
-            <a href="{{ url_for('more_like_this', song=song.row) }}">
-              <img src="{{ song.cover }}" alt="" width="250" height="250" loading="lazy">
-              <span class="cover-name">{{ song.name }}</span>
-              <span class="cover-artist">{{ song.artists }} · {{ song.year }}</span>
-            </a>
-          </li>
+  <ul class="ways">
+    {% for endpoint, title, text in [
+         ("more_like_this", "More like this", "One song in, nine that sound like it"),
+         ("instant_start", "Instant start", "Pick three songs and get a mix right away"),
+         ("for_you", "For you", "What people with your taste play next")] %}
+      <li>
+        <a class="way" href="{{ url_for(endpoint) }}" title="{{ text }}">
+          <span class="collage" aria-hidden="true">
+            {% for song in collages[loop.index0] %}<img src="{{ song.cover }}" alt="" width="88" height="88" loading="lazy">{% endfor %}
+          </span>
+          <span class="way-title">{{ title }}</span>
+        </a>
+      </li>
+    {% endfor %}
+  </ul>
+
+  <section class="section example" aria-labelledby="example-title" data-tint>
+    <h2 id="example-title" class="section-title">
+      <img class="example-cover" src="{{ example.cover }}" alt="" width="40" height="40" crossorigin="anonymous" data-tint-from>
+      <span class="label">Because you like</span>
+      <a href="{{ url_for('more_like_this', song=example.row) }}">{{ example.name }}</a>
+      <span class="muted">{{ example.artists }}</span>
+    </h2>
+    {{ song_row(example_songs) }}
+  </section>
+
+  <section id="start" class="section" aria-labelledby="start-title">
+    <div class="start-head">
+      <h2 id="start-title" class="section-title">Start from a song</h2>
+      <nav class="filters" aria-label="Decades">
+        <a href="{{ url_for('home') }}#start" {% if not decade %}aria-current="true"{% endif %}>All</a>
+        {% for d in decades %}
+          <a href="{{ url_for('home', decade=d) }}#start" {% if decade == d %}aria-current="true"{% endif %}>{{ d if d >= 2000 else d % 100 }}s</a>
         {% endfor %}
-      </ul>
-    </section>
-  {% endif %}
+      </nav>
+    </div>
+    {{ song_grid(covers) }}
+  </section>
 {% endblock %}

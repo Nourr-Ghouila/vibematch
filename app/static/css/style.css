@@ -1,27 +1,25 @@
-/* VibeMatch: one accent color per mode, rounded cards, big covers and a lot of space.
-   Contrast checked (WCAG AA is 4.5:1): text 13:1 or more in both modes, accent 5.7:1 (light) and 8.3:1 (dark). */
+/* VibeMatch: quiet text and chrome, the covers carry the color.
+   One accent in both modes, turquoise, darker in light mode for contrast (5.6:1 on the background,
+   5.2:1 on --accent-soft; 8.3:1 in dark mode). It only marks what is active: the current page,
+   the chosen filter, the play button and the reason tags. */
 
-/* light mode: lavender white, blue-violet accent */
 :root {
   color-scheme: light;
-  --bg: #F7F5FF;
+  --bg: #F6F7F7;
   --surface: #FFFFFF;
-  --field: #ECE8FC;
-  --text: #1D1A39;
-  --muted: #5B5680;
-  --border: #DAD4F5;
-  --accent: #5847E0;
-  --accent-soft: #E7E3FD;
+  --field: #ECEFEF;
+  --text: #17202A;
+  --muted: #5A6570;
+  --border: #DDE2E3;
+  --accent: #097066;
+  --accent-soft: #E3F3F0;
   --on-accent: #FFFFFF;
-  --radius-card: 22px;
-  --radius-cover: 16px;
-  /* the side space grows with the screen: 16 px on a phone, up to 96 px on a big screen */
+  --radius: 8px;          /* the same corners everywhere: covers, cards, buttons, search */
+  --space: 3rem;          /* between two sections */
   --gutter: clamp(16px, 5vw, 96px);
   --page-width: 1680px;
 }
 
-/* dark mode: night blue (not black), turquoise accent.
-   Text on the turquoise is dark, because white on turquoise is too weak (2.2:1). */
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
     color-scheme: dark;
@@ -56,15 +54,22 @@ body {
   background: var(--bg);
   color: var(--text);
   font-family: "Manrope", system-ui, sans-serif;
-  font-size: 1.125rem;
-  line-height: 1.6;
+  font-size: 1rem;
+  line-height: 1.55;
 }
 
-h1, h2, h3, .brand { font-family: "Space Grotesk", "Manrope", sans-serif; line-height: 1.1; }
-h2 { font-size: clamp(2.2rem, 4.5vw, 3.2rem); margin: 0 0 0.75rem; letter-spacing: -0.015em; }
-h3 { font-size: clamp(1.4rem, 2.2vw, 1.75rem); margin: 3.5rem 0 1.25rem; }
-p { margin: 0 0 0.6rem; }
-a { color: var(--accent); }
+/* titles: Archivo, wide, like the lettering on a record sleeve; the text stays in Manrope */
+h1, h2, h3, .brand {
+  font-family: "Archivo", "Manrope", sans-serif;
+  font-stretch: 125%;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  line-height: 1.2;
+}
+h1 { font-size: clamp(1.5rem, 3vw, 1.85rem); margin: 0 0 1rem; }
+h2 { font-size: 1.05rem; margin: 0 0 1rem; }
+p { margin: 0 0 0.5rem; }
+a { color: inherit; }
 img { display: block; max-width: 100%; }
 
 .icon {
@@ -73,23 +78,22 @@ img { display: block; max-width: 100%; }
   line-height: 1;
   font-weight: normal;
   font-style: normal;
-  vertical-align: -0.2em;
   user-select: none;
 }
 
 .muted { color: var(--muted); }
-.small { font-size: 0.9rem; }
+.label { color: var(--muted); font-family: "Manrope", sans-serif; font-stretch: 100%; font-weight: 500; font-size: 0.9rem; }
 .visually-hidden {
   position: absolute; width: 1px; height: 1px; overflow: hidden;
   clip: rect(0 0 0 0); white-space: nowrap;
 }
 
-:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 6px; }
+/* keyboard focus: always visible */
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 4px; }
 
 .skip-link { position: absolute; left: -999px; }
 .skip-link:focus { left: var(--gutter); top: 1rem; background: var(--surface); padding: 0.5rem 1rem; z-index: 10; }
 
-/* the page uses the whole width of the screen, centered, up to a very large screen */
 .site-header, main, .site-footer {
   width: 100%;
   max-width: var(--page-width);
@@ -98,33 +102,38 @@ img { display: block; max-width: 100%; }
   padding-right: var(--gutter);
 }
 
-/* header: the name, the menu and the theme switch on one line; on a small screen the menu goes below */
+/* header: logo and menu on the left, theme switch on the right */
 .site-header {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 1rem 2rem;
-  padding-top: 1.75rem;
+  gap: 0.5rem 2.5rem;
+  padding-top: 1rem;
+  padding-bottom: 1rem;
+  border-bottom: 1px solid var(--border);
 }
 .brand {
-  font-size: 1.75rem;
-  font-weight: 700;
-  color: var(--text);
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 1.1rem;
   text-decoration: none;
-  letter-spacing: -0.02em;
 }
+.logo { color: var(--accent); flex: none; }
 .theme-toggle {
   flex: none;
   margin-left: auto;
-  width: 48px;
-  height: 48px;
-  border-radius: 50%;
+  width: 36px;
+  height: 36px;
+  display: grid;
+  place-items: center;
+  border-radius: var(--radius);
   border: 1px solid var(--border);
-  background: var(--surface);
-  color: var(--text);
-  font-size: 1rem;
+  background: transparent;
+  color: var(--muted);
   cursor: pointer;
 }
+.theme-toggle:hover { color: var(--text); }
 .theme-toggle .icon-light { display: none; }
 :root[data-theme="dark"] .theme-toggle .icon-light { display: inline; }
 :root[data-theme="dark"] .theme-toggle .icon-dark { display: none; }
@@ -133,127 +142,69 @@ img { display: block; max-width: 100%; }
   :root:not([data-theme="light"]) .theme-toggle .icon-dark { display: none; }
 }
 
-/* the menu scrolls sideways on a small screen instead of making the whole page wider */
+/* plain text links; the current page in the accent, underlined. On a phone the menu takes its own line */
 .menu {
   order: 3;
   flex: 1 1 100%;
   display: flex;
-  gap: 0.5rem;
+  gap: 1.25rem;
   overflow-x: auto;
   scrollbar-width: none;
 }
-@media (min-width: 1100px) {
-  .menu { order: 0; flex: 1 1 auto; justify-content: center; }
-  .theme-toggle { margin-left: 0; }
-}
+@media (min-width: 720px) { .menu { order: 0; flex: 0 1 auto; gap: 1.5rem; } }
 .menu a {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.45rem;
   flex: none;
-  padding: 0.6rem 1.1rem;
-  border-radius: 999px;
+  padding: 0.25rem 0;
   color: var(--muted);
   text-decoration: none;
-  font-weight: 600;
-  font-size: 1rem;
+  font-size: 0.95rem;
+  font-weight: 500;
 }
-.menu a:hover { color: var(--text); background: var(--field); }
-.menu a[aria-current="page"] { color: var(--accent); background: var(--accent-soft); }
-
-main { padding-top: 4rem; padding-bottom: 6rem; }
-.intro { max-width: 62ch; margin-bottom: 2.5rem; }
-.intro p { font-size: 1.2rem; }
-
-/* home page: big centered title, hook, search and a wall of covers */
-.hero {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  text-align: center;
-  padding: clamp(2rem, 7vh, 5rem) 0 clamp(3rem, 8vh, 6rem);
-}
-.hero-title {
-  font-size: clamp(3.5rem, 11vw, 8.5rem);
-  font-weight: 700;
-  letter-spacing: -0.04em;
-  margin: 0;
-}
-.hero-hook {
-  font-family: "Space Grotesk", "Manrope", sans-serif;
-  font-size: clamp(1.5rem, 3.2vw, 2.4rem);
-  font-weight: 600;
+.menu a:hover { color: var(--text); }
+.menu a[aria-current="page"] {
   color: var(--accent);
-  margin: 0.75rem 0 0.5rem;
+  text-decoration: underline 2px;
+  text-underline-offset: 6px;
 }
-.hero-text { font-size: clamp(1.1rem, 1.8vw, 1.35rem); color: var(--muted); max-width: 46ch; margin-bottom: 2.75rem; }
-.hero .search { width: 100%; text-align: left; }
 
-.wall-title { font-size: clamp(1.4rem, 2.2vw, 1.75rem); text-align: center; margin-bottom: 2rem; }
-.covers {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: grid;
-  /* 24 covers: 2, 3, 4 or 6 columns always give full rows */
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: clamp(1rem, 2vw, 1.75rem);
-}
-@media (min-width: 560px) { .covers { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
-@media (min-width: 820px) { .covers { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
-@media (min-width: 1150px) { .covers { grid-template-columns: repeat(6, minmax(0, 1fr)); } }
-.covers a { display: block; color: var(--text); text-decoration: none; }
-.covers img {
-  width: 100%;
-  height: auto;
-  aspect-ratio: 1;
-  object-fit: cover;
-  border-radius: var(--radius-cover);
-  transition: transform 0.2s ease;
-}
-.covers a:hover img, .covers a:focus-visible img { transform: translateY(-4px); }
-.cover-name, .cover-artist {
-  display: block;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-.cover-name { font-weight: 700; font-size: 1rem; margin-top: 0.6rem; }
-.cover-artist { color: var(--muted); font-size: 0.9rem; }
-@media (prefers-reduced-motion: reduce) { .covers img { transition: none; } }
+main { padding-top: 2rem; padding-bottom: 5rem; }
+.page-head { margin-bottom: var(--space); }
+.section { margin-bottom: var(--space); }
+.section-title { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.4rem; }
+.section-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem; margin-bottom: 1rem; }
+.section-head .section-title { margin: 0; }
 
 /* buttons */
 .button {
   display: inline-flex;
   align-items: center;
-  gap: 0.4rem;
-  border: none;
-  border-radius: 999px;
-  padding: 0.65rem 1.3rem;
-  background: var(--accent);
-  color: var(--on-accent);
+  border: 1px solid transparent;
+  border-radius: var(--radius);
+  padding: 0.45rem 0.95rem;
+  background: var(--text);
+  color: var(--bg);
   font: inherit;
-  font-size: 1rem;
-  font-weight: 700;
+  font-size: 0.9rem;
+  font-weight: 600;
   text-decoration: none;
   cursor: pointer;
 }
-.button-quiet { background: var(--field); color: var(--text); }
+.button-quiet { background: transparent; color: var(--text); border-color: var(--border); }
+.button-quiet:hover { border-color: var(--muted); }
+.actions { display: flex; flex-wrap: wrap; gap: 0.5rem; }
 
-/* search box and suggestions */
-.search { position: relative; max-width: 720px; margin-bottom: 2rem; }
-.search label { display: block; font-weight: 600; margin-bottom: 0.5rem; }
+/* search: a thin field, the magnifier at the end; Enter searches too */
+.search { position: relative; max-width: 560px; }
 .search-field {
   display: flex;
   align-items: center;
-  gap: 0.6rem;
-  padding: 0.35rem 0.35rem 0.35rem 1.2rem;
-  background: var(--field);
+  gap: 0.5rem;
+  padding: 0.2rem 0.25rem 0.2rem 0.9rem;
+  background: var(--surface);
   border: 1px solid var(--border);
-  border-radius: 999px;
+  border-radius: var(--radius);
 }
-.search-field:focus-within { border-color: var(--accent); }
-.search-field .icon { color: var(--muted); }
+.search-field:focus-within { border-color: var(--muted); }
 .search-field input {
   flex: 1;
   min-width: 0;
@@ -261,109 +212,288 @@ main { padding-top: 4rem; padding-bottom: 6rem; }
   background: transparent;
   color: var(--text);
   font: inherit;
-  padding: 0.55rem 0;
+  padding: 0.5rem 0;
 }
 .search-field input:focus { outline: none; }
 .search-field input::placeholder { color: var(--muted); }
-
-/* the big search of the home page */
-.search-large { max-width: 820px; margin: 0 auto; }
-.search-large .search-field { padding: 0.5rem 0.5rem 0.5rem 1.6rem; box-shadow: 0 10px 40px -18px var(--accent); }
-.search-large .search-field input { font-size: clamp(1.1rem, 2vw, 1.35rem); padding: 0.8rem 0; }
-.search-large .button { padding: 0.9rem 1.8rem; font-size: 1.1rem; }
-
+.search-submit {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+}
+.search-submit .icon { font-size: 22px; }
+.search-submit:hover { color: var(--text); background: var(--field); }
 .suggestions {
+  position: absolute;
+  z-index: 5;
+  left: 0;
+  right: 0;
   list-style: none;
-  margin: 0.6rem 0 0;
-  padding: 0.4rem;
+  margin: 0.4rem 0 0;
+  padding: 0.3rem;
   background: var(--surface);
   border: 1px solid var(--border);
-  border-radius: var(--radius-card);
-  max-height: 24rem;
+  border-radius: var(--radius);
+  max-height: 22rem;
   overflow-y: auto;
 }
-.suggestions a {
-  display: flex;
-  flex-direction: column;
-  padding: 0.6rem 0.9rem;
-  border-radius: 14px;
-  color: var(--text);
-  text-decoration: none;
-}
-.suggestions a:hover, .suggestions a:focus-visible { background: var(--accent-soft); }
-.suggestion-name { font-weight: 600; }
-.suggestions .muted { font-size: 0.9rem; }
+.suggestions a { display: flex; flex-direction: column; padding: 0.5rem 0.75rem; border-radius: 6px; text-decoration: none; }
+.suggestions a:hover, .suggestions a:focus-visible { background: var(--field); }
+.suggestion-name { font-weight: 500; }
+.suggestions .muted { font-size: 0.85rem; }
+.no-match { margin-top: 0.6rem; font-size: 0.9rem; }
 
-/* the songs the visitor picked */
-.section-label { font-size: 1.05rem; color: var(--muted); margin: 2.5rem 0 1rem; }
-.tiles { display: flex; flex-wrap: wrap; gap: 1.25rem; }
-.tile {
-  display: flex;
-  align-items: center;
-  gap: 1.1rem;
-  flex: 1 1 320px;
-  max-width: 460px;
-  padding: 0.9rem;
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-card);
-}
-.tile img { width: 96px; height: 96px; border-radius: var(--radius-cover); object-fit: cover; flex: none; }
-.tile-text { flex: 1; min-width: 0; }
-.tile audio { margin-top: 0.4rem; }
-.remove { align-self: flex-start; color: var(--muted); padding: 0.2rem; border-radius: 50%; }
-.remove:hover { color: var(--text); background: var(--field); }
-
-/* the recommended songs: big covers in a grid that goes down to one column on a phone */
-.section-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem; margin: 3.5rem 0 1.25rem; }
-.section-head h3 { margin: 0; }
-.grid {
+/* covers: the color of the app. A gray block that shimmers while the image arrives */
+.covers {
   list-style: none;
   margin: 0;
   padding: 0;
   display: grid;
-  /* at least 320 px per card: 3 to 4 big covers per row on a computer, 1 on a phone */
-  grid-template-columns: repeat(auto-fill, minmax(min(320px, 100%), 1fr));
-  gap: 2rem;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.5rem 1rem;
 }
-.card {
+@media (min-width: 560px) { .covers { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (min-width: 820px) { .covers { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+@media (min-width: 1150px) { .covers { grid-template-columns: repeat(6, minmax(0, 1fr)); } }
+.covers li { position: relative; min-width: 0; }
+.cover-link { display: block; text-decoration: none; }
+.cover-frame { display: block; overflow: hidden; border-radius: var(--radius); }
+.cover-frame img, .slot img, .collage img, .chosen-cover img {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1;
+  object-fit: cover;
+  background: linear-gradient(100deg, var(--field) 40%, var(--border) 50%, var(--field) 60%) 0 0 / 300% 100%;
+  animation: shimmer 1.4s linear infinite;
+}
+@keyframes shimmer { to { background-position: -150% 0; } }
+.cover-frame img { transition: transform 0.25s ease, filter 0.25s ease; }
+.cover-link:hover .cover-frame img { transform: scale(1.03); filter: brightness(1.06); }
+.cover-name, .cover-artist, .tags { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cover-name { font-weight: 500; font-size: 0.95rem; margin-top: 0.5rem; }
+.cover-artist { color: var(--muted); font-size: 0.85rem; }
+/* the reason of a recommendation: a few short tags on one line, the full sentence in the tooltip */
+.tags { margin-top: 0.25rem; font-size: 0.8rem; color: var(--accent); }
+/* the cover you just clicked: marked as chosen while the next page loads */
+.cover-link.is-picked .cover-frame { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+/* rows that scroll sideways (with the finger on a phone) */
+.covers.covers-scroll {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(150px, 44%);
+  grid-template-columns: none;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  padding-bottom: 0.75rem;
+  scrollbar-width: thin;
+}
+@media (min-width: 560px) { .covers.covers-scroll { grid-auto-columns: minmax(170px, calc((100% - 4rem) / 5)); } }
+@media (min-width: 1150px) { .covers.covers-scroll { grid-auto-columns: calc((100% - 5rem) / 6); } }
+.covers-scroll li { scroll-snap-align: start; }
+
+/* play button: on hover or keyboard focus, always on a touch screen, and while it plays */
+.play {
+  position: absolute;
+  right: 0.5rem;
+  top: 0.5rem;
+  width: 40px;
+  height: 40px;
+  display: grid;
+  place-items: center;
+  border: none;
+  border-radius: 50%;
+  background: var(--accent);
+  color: var(--on-accent);
+  cursor: pointer;
+  opacity: 0;
+  transition: opacity 0.15s ease;
+}
+.covers li:hover .play, .chosen-cover:hover .play, .play:focus-visible, .play[aria-pressed="true"] { opacity: 1; }
+@media (hover: none) { .play { opacity: 1; } }
+
+/* home: the 3 ways to use the app, with a fan of real covers that opens on hover */
+.ways {
+  list-style: none;
+  margin: 0 0 var(--space);
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr));
+  gap: 1rem;
+}
+.way {
   display: flex;
-  flex-direction: column;
+  align-items: center;
+  gap: 1.25rem;
+  height: 100%;
   padding: 1rem;
-  background: var(--surface);
   border: 1px solid var(--border);
-  border-radius: var(--radius-card);
+  border-radius: var(--radius);
+  background: var(--surface);
+  text-decoration: none;
+  transition: border-color 0.2s ease;
 }
-.card img { width: 100%; height: auto; aspect-ratio: 1; object-fit: cover; border-radius: var(--radius-cover); }
-.card-body { display: flex; flex-direction: column; flex: 1; padding: 1.1rem 0.25rem 0.25rem; }
-.song-name { font-weight: 700; font-size: 1.15rem; overflow-wrap: anywhere; }
-.because { margin: 0.6rem 0 1.1rem; display: flex; gap: 0.45rem; }
-.because .icon { color: var(--accent); }
-.card audio { margin-top: auto; }
-audio { width: 100%; height: 42px; }
+.way-title { font-family: "Archivo", sans-serif; font-stretch: 125%; font-weight: 600; transition: transform 0.25s ease; }
+.collage { display: flex; flex: none; }
+.collage img { width: 64px; border-radius: 6px; border: 2px solid var(--surface); transition: transform 0.25s ease; }
+.collage img + img { margin-left: -36px; }
+.way:hover { border-color: var(--muted); }
+.way:hover .collage img:nth-child(2) { transform: translateX(14px); }
+.way:hover .collage img:nth-child(3) { transform: translateX(28px); }
+.way:hover .way-title { transform: translateX(28px); }
 
-.notice {
-  display: flex;
-  gap: 0.6rem;
-  margin-top: 1.75rem;
-  max-width: 720px;
-  padding: 1rem 1.25rem;
-  background: var(--accent-soft);
-  border-radius: var(--radius-card);
+/* "Because you like Billie Jean" and the chosen song of More like this: a light tint of the cover
+   (read from the image in app.js; Deezer allows it with CORS) */
+.example, .chosen {
+  padding: clamp(1rem, 2vw, 1.5rem);
+  border-radius: var(--radius);
+  background: color-mix(in srgb, var(--tint, var(--field)) 16%, var(--bg));
+  transition: background-color 0.4s ease;
 }
-.notice .icon { color: var(--accent); }
+.example-cover { width: 40px; height: 40px; border-radius: 6px; object-fit: cover; align-self: center; }
+.example .section-title a { text-decoration-thickness: 1px; text-underline-offset: 4px; }
+/* the example covers are a bit bigger than the grid: 5 per row instead of 6 */
+@media (min-width: 820px) {
+  .example .covers.covers-scroll { grid-auto-flow: row; grid-template-columns: repeat(5, minmax(0, 1fr)); overflow: visible; }
+}
 
-.actions { display: flex; flex-wrap: wrap; gap: 0.75rem; }
-
-/* footer: small, discreet and centered */
-.site-footer {
-  padding-top: 2rem;
-  padding-bottom: 2.5rem;
-  text-align: center;
+/* home: decade filters */
+.start-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.5rem 1.5rem; margin-bottom: 1rem; }
+.start-head .section-title { margin: 0; }
+.filters { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+.filters a {
+  padding: 0.2rem 0.65rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
   color: var(--muted);
   font-size: 0.85rem;
+  text-decoration: none;
 }
+.filters a:hover { color: var(--text); }
+.filters a[aria-current="true"] { color: var(--accent); border-color: var(--accent); background: var(--accent-soft); }
+
+/* More like this: one song at the center, its big cover and its sound profile */
+.chosen {
+  display: grid;
+  grid-template-columns: minmax(0, 240px) minmax(0, 1fr);
+  gap: clamp(1rem, 3vw, 2.5rem);
+  align-items: center;
+  margin-bottom: var(--space);
+}
+.chosen-cover { position: relative; }
+.chosen-cover img { border-radius: var(--radius); }
+.chosen h1 { margin: 0.1rem 0 0.25rem; }
+.profile {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+  gap: 0.6rem 1.5rem;
+  margin: 1.25rem 0 0;
+  max-width: 660px;
+}
+.profile div { display: grid; grid-template-columns: 5.5rem 1fr; align-items: center; gap: 0.6rem; }
+.profile dt { font-size: 0.85rem; color: var(--muted); }
+.profile dd { margin: 0; height: 6px; border-radius: 3px; background: color-mix(in srgb, var(--text) 12%, transparent); overflow: hidden; }
+.bar { display: block; height: 100%; width: var(--value); background: var(--text); border-radius: 3px; }
+@media (max-width: 560px) {
+  .chosen { grid-template-columns: 1fr; }
+  .chosen-cover { max-width: 200px; }
+}
+
+/* Instant start and For you: 3 slots that fill one by one */
+.slots {
+  list-style: none;
+  margin: 0 0 1.25rem;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 140px));
+  gap: 0.75rem;
+}
+.slot {
+  position: relative;
+  min-width: 0;
+  aspect-ratio: 1;
+  border: 1px dashed var(--border);
+  border-radius: var(--radius);
+  display: grid;
+  place-items: center;
+}
+.slot.next { border-color: var(--accent); }
+.slot-number { font-family: "Archivo", sans-serif; font-stretch: 125%; font-size: 1.4rem; color: var(--muted); }
+.slot.filled { display: block; aspect-ratio: auto; border: none; text-align: left; }
+.slot img { border-radius: var(--radius); }
+.slot-name, .slot-artist { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 0.85rem; }
+.slot-name { font-weight: 500; margin-top: 0.4rem; }
+.slot-artist { color: var(--muted); }
+.remove {
+  position: absolute;
+  top: 0.35rem;
+  right: 0.35rem;
+  width: 28px;
+  height: 28px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--bg) 85%, transparent);
+  color: var(--text);
+  text-decoration: none;
+}
+.remove .icon { font-size: 18px; }
+
+.notice {
+  max-width: 720px;
+  margin: 0 0 var(--space);
+  padding: 0.75rem 1rem;
+  border-left: 3px solid var(--accent);
+  background: var(--accent-soft);
+  border-radius: 0 var(--radius) var(--radius) 0;
+}
+
+/* the small bar at the bottom while a preview plays */
+.now-playing {
+  position: fixed;
+  z-index: 20;
+  left: 50%;
+  bottom: 1rem;
+  transform: translateX(-50%);
+  width: min(420px, calc(100% - 2rem));
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.5rem 0.6rem 0.5rem 0.5rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+.now-playing[hidden] { display: none; }
+.now-playing img { width: 40px; height: 40px; border-radius: 6px; object-fit: cover; }
+.now-playing p { flex: 1; min-width: 0; margin: 0; display: flex; flex-direction: column; font-size: 0.85rem; line-height: 1.3; }
+.now-playing p span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.now-title { font-weight: 500; }
+.now-playing .play { position: static; opacity: 1; width: 36px; height: 36px; }
 
 /* 404 and 500: the title, one line and the way back */
 .error-page { padding: 2rem 0 4rem; }
 .error-page h1 { margin-bottom: 0.4rem; }
+.error-page a { color: var(--accent); }
+
+/* footer: one small line on the left */
+.site-footer {
+  padding-top: 1.25rem;
+  padding-bottom: 2rem;
+  border-top: 1px solid var(--border);
+  color: var(--muted);
+  font-size: 0.8rem;
+}
+.site-footer p { margin: 0; }
+.site-footer a { color: var(--muted); }
+.site-footer a:hover { color: var(--text); }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}

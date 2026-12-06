@@ -23,7 +23,6 @@ document.querySelectorAll("[data-search]").forEach((form) => {
   let lastQuery = input.value.trim();
 
   const show = (songs) => {
-    form.querySelector("[data-no-match]")?.remove();
     list.replaceChildren(...songs
       // on Instant start, a song already picked is not proposed again
       .filter((song) => !picked.split(",").includes(String(song.row)))
@@ -31,6 +30,7 @@ document.querySelectorAll("[data-search]").forEach((form) => {
         const item = document.createElement("li");
         const link = document.createElement("a");
         link.href = pickUrl.replace("{row}", song.row);
+        link.dataset.pick = "";
         const name = document.createElement("span");
         name.className = "suggestion-name";
         name.textContent = song.name;          // textContent: a song name is never read as HTML
@@ -42,6 +42,8 @@ document.querySelectorAll("[data-search]").forEach((form) => {
         return item;
       }));
     list.hidden = list.children.length === 0;
+    const noMatch = form.querySelector("[data-no-match]");
+    if (noMatch) noMatch.hidden = !(input.value.trim().length >= 2 && songs.length === 0);
   };
 
   input.addEventListener("input", () => {
@@ -59,4 +61,75 @@ document.querySelectorAll("[data-search]").forEach((form) => {
       }
     }, 250);
   });
+});
+
+// play buttons on the covers: one 30-second Deezer preview at a time,
+// with a small "now playing" bar at the bottom that only shows while it plays
+const player = new Audio();
+const bar = document.querySelector("[data-now-playing]");
+let playing = null;
+const stop = () => {
+  if (playing) {
+    playing.setAttribute("aria-pressed", "false");
+    playing.querySelector(".icon").textContent = "play_arrow";
+  }
+  playing = null;
+  if (bar) bar.hidden = true;
+};
+player.addEventListener("ended", stop);
+document.querySelectorAll("[data-preview]").forEach((button) => {
+  button.setAttribute("aria-pressed", "false");
+  button.addEventListener("click", () => {
+    const same = playing === button;
+    player.pause();
+    stop();
+    if (same) return;
+    player.src = button.dataset.preview;
+    player.play().catch(stop);
+    playing = button;
+    button.setAttribute("aria-pressed", "true");
+    button.querySelector(".icon").textContent = "pause";
+    if (bar) {
+      bar.querySelector("[data-now-cover]").src = button.dataset.cover || "";
+      bar.querySelector("[data-now-title]").textContent = button.dataset.title;
+      bar.querySelector("[data-now-artist]").textContent = button.dataset.artist;
+      bar.hidden = false;
+    }
+  });
+});
+bar?.querySelector("[data-now-pause]").addEventListener("click", () => { player.pause(); stop(); });
+
+// a clicked cover or suggestion is marked as chosen right away, while the next page loads
+document.addEventListener("click", (event) => {
+  const link = event.target.closest("[data-pick]");
+  if (link) link.classList.add("is-picked");
+});
+
+// the gray shimmer behind a cover stops once the image is there
+document.querySelectorAll("img").forEach((image) => {
+  const done = () => { image.style.animation = "none"; };
+  if (image.complete) done(); else image.addEventListener("load", done, { once: true });
+});
+
+// a light tint taken from a cover: the average color of the image, read on a tiny canvas
+// (Deezer sends the CORS header, so the browser lets us read the pixels)
+document.querySelectorAll("[data-tint]").forEach((block) => {
+  const image = block.querySelector("[data-tint-from]");
+  if (!image) return;
+  const paint = () => {
+    try {
+      const canvas = document.createElement("canvas");
+      canvas.width = canvas.height = 8;
+      const context = canvas.getContext("2d");
+      context.drawImage(image, 0, 0, 8, 8);
+      const pixels = context.getImageData(0, 0, 8, 8).data;
+      let r = 0, g = 0, b = 0;
+      for (let i = 0; i < pixels.length; i += 4) { r += pixels[i]; g += pixels[i + 1]; b += pixels[i + 2]; }
+      const n = pixels.length / 4;
+      block.style.setProperty("--tint", `rgb(${Math.round(r / n)} ${Math.round(g / n)} ${Math.round(b / n)})`);
+    } catch (error) {
+      // no CORS on this image: the block simply stays without a tint
+    }
+  };
+  if (image.complete && image.naturalWidth) paint(); else image.addEventListener("load", paint);
 });

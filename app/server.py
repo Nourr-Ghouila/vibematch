@@ -86,7 +86,39 @@ def deezer_infos(songs):
         return [_deezer_store[song][1] if song in _deezer_store else None for song in songs]
 
 
-def song_details(rows, because=None, because_icons=None):
+# the sound profile of the chosen song on More like this: for each feature, the share of the catalog below it
+PROFILE = [("Danceable", "danceability"), ("Energetic", "energy"), ("Cheerful", "valence"),
+           ("Acoustic", "acousticness"), ("Loud", "loudness"), ("Fast", "tempo")]
+PERCENTILES = CATALOG[[feature for _, feature in PROFILE]].rank(pct=True)
+
+
+def sound_profile(row):
+    return [(label, round(100 * PERCENTILES.at[row, feature])) for label, feature in PROFILE]
+
+
+# the For you reasons, as a short tag (the full sentence stays in the tooltip)
+SHORT_REASONS = {"Played by people": "Fans also play", "Close in sound": "Same sound and era"}
+
+
+def reason_tags(sentence):
+    """ "Both very danceable and loud, but more live" -> ["danceable", "loud", "more live"]."""
+    if not sentence:
+        return []
+    for start, tag in SHORT_REASONS.items():
+        if sentence.startswith(start):
+            return [tag]
+    if sentence.startswith("Similar overall profile"):
+        difference = sentence.partition(", but ")[2]
+        return ["similar"] + ([difference] if difference else [])
+    if not sentence.startswith("Both "):
+        return [sentence]                      # "More from Radiohead"
+    common, _, difference = sentence.removeprefix("Both ").partition(", but ")
+    tags = [word.replace("not very ", "not ").removeprefix("very ").replace("sounds live", "live")
+            for word in common.split(" and ")]
+    return tags + ([difference] if difference else [])
+
+
+def song_details(rows, because=None):
     """The songs as dictionaries for the templates, with their cover and preview."""
     songs = CATALOG.loc[rows]
     infos = deezer_infos(list(zip(songs["base_title"], songs["main_artist"])))
@@ -98,9 +130,10 @@ def song_details(rows, because=None, because_icons=None):
             "artists": song["artist_names"],
             "year": int(song["year"]),
             "cover": info["cover"] if info and info["cover"] else None,
+            "cover_big": info.get("cover_big") if info else None,
             "preview": info["preview"] if info else None,
             "because": because[position] if because is not None else None,
-            "because_icon": because_icons[position] if because_icons is not None else "graphic_eq",
+            "tags": reason_tags(because[position]) if because is not None else [],
         })
     return details
 
@@ -135,6 +168,7 @@ with open(APP_DIR / "landing_songs.json", encoding="utf-8") as landing_file:
     LANDING_ROWS = [song["row"] for song in json.load(landing_file)
                     if song["row"] < len(CATALOG) and CATALOG.at[song["row"], "name"] == song["name"]]
 LANDING_COVERS = 24
+STARTERS = 12  # covers to start from under the search of the other pages
 # "Dreams - 2004 Remaster" -> "Dreams": the version details are too long for the small captions
 VERSION_DETAILS = re.compile(r" - .*(remaster|version|edit|mono|stereo|mix|live).*$", re.IGNORECASE)
 
@@ -147,13 +181,58 @@ def landing_covers():
     return songs
 
 
-# we ask Deezer for the covers of the home page when the server starts, so the first visitor doesn't wait
-threading.Thread(target=lambda: song_details(LANDING_ROWS), daemon=True).start()
+# the decade filters of the home page: the most popular songs of each decade, one per artist
+DECADES = [1960, 1970, 1980, 1990, 2000, 2010]
+DECADE_SONGS = 12
+# Christmas songs top the popularity of several decades, but they are a poor way to start (same list as build_app_data.py)
+HOLIDAY_TITLES = re.compile(r"christmas|xmas|jingle|santa|snow|sleigh|reindeer|navidad|noel|holiday|mistletoe|"
+                            r"silent night|wonderful time of the year", re.IGNORECASE)
+_not_holiday = ~CATALOG["name"].str.contains(HOLIDAY_TITLES)
+DECADE_ROWS = {
+    decade: (CATALOG[_not_holiday & (CATALOG["year"] // 10 * 10 == decade)]
+             .sort_values("popularity", ascending=False, kind="stable")
+             .drop_duplicates("main_artist")
+             .index[:DECADE_SONGS].tolist())
+    for decade in DECADES
+}
+
+# the example on the home page, computed by the real model when the server starts
+EXAMPLE_ROW = int(CATALOG.loc[(CATALOG["name"] == "Billie Jean") & (CATALOG["main_artist"] == "Michael Jackson"),
+                              "popularity"].idxmax())
+EXAMPLE = audio_similarity.recommend(CATALOG, SCALED, UNIT, [EXAMPLE_ROW], n=5)
+
+
+def decade_covers(decade):
+    songs = [song for song in song_details(DECADE_ROWS[decade]) if song["cover"]]
+    for song in songs:
+        song["name"] = VERSION_DETAILS.sub("", song["name"])
+    return songs
+
+
+def warm_up():
+    """Asks Deezer for the covers of the home page when the server starts, so the first visitor doesn't wait."""
+    song_details(LANDING_ROWS)
+    song_details([EXAMPLE_ROW] + EXAMPLE["row"].tolist())
+    for decade in DECADES:
+        song_details(DECADE_ROWS[decade])
+
+
+threading.Thread(target=warm_up, daemon=True).start()
 
 
 @app.route("/")
 def home():
-    return render_template("home.html", covers=landing_covers())
+    decade = request.args.get("decade", type=int)
+    if decade not in DECADE_ROWS:
+        decade = None
+    covers = landing_covers()
+    return render_template("home.html",
+                           covers=decade_covers(decade) if decade else covers,
+                           decades=DECADES, decade=decade,
+                           # 3 different covers for each of the 3 ways to use the app
+                           collages=[covers[0:3], covers[3:6], covers[6:9]],
+                           example=song_details([EXAMPLE_ROW])[0],
+                           example_songs=song_details(EXAMPLE["row"].tolist(), because=EXAMPLE["because"].tolist()))
 
 
 @app.route("/more-like-this")
@@ -169,7 +248,8 @@ def more_like_this():
     elif len(query) >= 2:
         matches = search(query.lower())
 
-    return render_template("more_like_this.html", query=query, matches=matches,
+    return render_template("more_like_this.html", query=query, matches=matches, starters=landing_covers()[:STARTERS],
+                           profile=sound_profile(chosen[0]) if chosen else [],
                            chosen=chosen_song, recommendations=recommendations)
 
 
@@ -187,12 +267,9 @@ def instant_start():
         recommendations = song_details(result["row"].tolist(), because=result["because"].tolist())
 
     return render_template("instant_start.html", query=query, matches=matches, picked=song_details(picked),
+                           starters=[song for song in landing_covers() if song["row"] not in picked][:STARTERS],
                            songs_to_start=SONGS_TO_START, spread_warning=spread_warning,
                            recommendations=recommendations)
-
-
-# the icon of each reason under a For you song
-REASON_ICONS = {"More from": "person", "Played by": "group", "Close in": "graphic_eq"}
 
 
 @app.route("/for-you", endpoint="for_you")
@@ -205,12 +282,15 @@ def for_you_page():
         matches = [song for song in search(query.lower()) if song["row"] not in picked]
     if len(picked) == SONGS_TO_START:
         rows, reasons, uses_listens = FOR_YOU.recommend(picked, n=N_RECOMMENDATIONS)
-        icons = [next(icon for start, icon in REASON_ICONS.items() if reason.startswith(start)) for reason in reasons]
-        recommendations = song_details(rows, because=reasons, because_icons=icons)
+        recommendations = song_details(rows, because=reasons)
 
+    # two rows: more from the artists the visitor picked, then the discoveries (listens or sound)
+    same_artist = [song for song in recommendations if song["because"].startswith("More from")]
+    discoveries = [song for song in recommendations if not song["because"].startswith("More from")]
     return render_template("for_you.html", query=query, matches=matches, picked=song_details(picked),
+                           starters=[song for song in landing_covers() if song["row"] not in picked][:STARTERS],
                            songs_to_start=SONGS_TO_START, uses_listens=uses_listens,
-                           recommendations=recommendations)
+                           recommendations=recommendations, same_artist=same_artist, discoveries=discoveries)
 
 
 @app.route("/api/search")

@@ -1,47 +1,47 @@
 {% extends "base.html" %}
-{% from "_songs.html" import search_box, song_tile, song_grid %}
+{% from "_songs.html" import search_box, song_grid, song_row, slots %}
 
 {% block title %}For you{% endblock %}
 
 {% block content %}
-  {% set picked_rows = picked | map(attribute='row') | list %}
-  {% set picked_text = picked_rows | join(',') %}
+  {% set picked_text = picked | map(attribute='row') | join(',') %}
+  {% set prefix = picked_text ~ ',' if picked_text else '' %}
 
-  <section class="intro">
-    <h2>For you</h2>
-    <p>Pick {{ songs_to_start }} songs you like and get what people with the same taste play, learned from real listening histories.</p>
+  <section class="page-head">
+    <h1>For you</h1>
+    {{ slots(picked, songs_to_start, 'for_you') }}
+    {% if picked|length < songs_to_start %}
+      {{ search_box(url_for('for_you'), "Add a song", query, matches,
+                    url_for('for_you') ~ "?songs=" ~ prefix ~ "{row}",
+                    hidden={'songs': picked_text} if picked_text else {}) }}
+    {% endif %}
   </section>
 
-  {% if picked %}
-    <section aria-labelledby="picked-title">
-      <h3 id="picked-title" class="section-label">Your songs ({{ picked|length }}/{{ songs_to_start }})</h3>
-      <div class="tiles">
-        {% for song in picked %}
-          {% set others = picked_rows | reject('equalto', song.row) | join(',') %}
-          {{ song_tile(song, remove_url=url_for('for_you', songs=others) if others else url_for('for_you')) }}
-        {% endfor %}
-      </div>
-    </section>
-  {% endif %}
-
   {% if picked|length < songs_to_start %}
-    {% set prefix = picked_text ~ ',' if picked_text else '' %}
-    {{ search_box(url_for('for_you'), "Add song " ~ (picked|length + 1) ~ " of " ~ songs_to_start, query, matches,
-                  url_for('for_you') ~ "?songs=" ~ prefix ~ "{row}",
-                  hidden={'songs': picked_text} if picked_text else {}) }}
+    {% if not query %}
+      <section class="section" aria-labelledby="start-title">
+        <h2 id="start-title" class="section-title">Or pick from these</h2>
+        {{ song_row(starters, pick_url=url_for('for_you') ~ '?songs=' ~ prefix ~ '{row}') }}
+      </section>
+    {% endif %}
   {% else %}
     {% if not uses_listens %}
-      <p class="notice"><span class="icon" aria-hidden="true">info</span>
-        None of your songs are in our listening data yet, so these picks are based on their sound and artists.</p>
+      <p class="notice">None of your songs are in our listening data yet, so these picks are based on their sound and artists.</p>
     {% endif %}
-
-    <section aria-labelledby="results-title">
-      <div class="section-head">
-        <h3 id="results-title">Picked for you</h3>
-        <a class="button button-quiet" href="{{ url_for('for_you') }}">
-          <span class="icon" aria-hidden="true">refresh</span>Start over</a>
-      </div>
-      {{ song_grid(recommendations) }}
-    </section>
+    {% if same_artist %}
+      <section class="section" aria-labelledby="artists-title">
+        <div class="section-head">
+          <h2 id="artists-title" class="section-title">From your artists</h2>
+          <a class="button button-quiet" href="{{ url_for('for_you') }}">Start over</a>
+        </div>
+        {{ song_row(same_artist) }}
+      </section>
+    {% endif %}
+    {% if discoveries %}
+      <section class="section" aria-labelledby="discover-title">
+        <h2 id="discover-title" class="section-title">{{ "Fans also play" if uses_listens else "Same sound and era" }}</h2>
+        {{ song_row(discoveries) }}
+      </section>
+    {% endif %}
   {% endif %}
 {% endblock %}
