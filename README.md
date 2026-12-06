@@ -50,7 +50,7 @@ To rebuild everything from the raw data, put the [Spotify dataset](https://www.k
 
 ## Data and limitations
 
-The catalog stops in 2020 and the Last.fm listens go from 2005 to 2009, for about 1,000 users. Both lean towards popular songs. The cleaning and the evaluation are detailed in the [notebooks](notebooks/).
+The catalog stops in 2020 and the Last.fm listens go from 2005 to 2009, for about 1,000 users. Both lean towards popular songs. Because of those dates, For you also leans towards the 2000s: 45% of its picks come from the decade of your songs, while Last.fm users played 33% of their next songs in that decade. The cleaning and the evaluation are detailed in the [notebooks](notebooks/).
 
 ## Project status
 
