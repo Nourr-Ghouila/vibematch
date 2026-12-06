@@ -36,7 +36,7 @@ SCALED, UNIT = audio_similarity.build_vectors(CATALOG)
 # the ALS song vectors and the same-artist rule of notebook 08 (built by src/build_for_you_data.py)
 FOR_YOU = for_you.ForYou(APP_DIR / "for_you.npz", CATALOG, SCALED)
 
-N_RECOMMENDATIONS = 9
+N_RECOMMENDATIONS = 8  # one row of 8 covers on a computer
 SONGS_TO_START = 3
 MAX_QUERY = 100  # longer searches are cut: no song title or artist name is that long
 # under this similarity, the 3 songs sound very different and the average profile forgets one of them
@@ -168,7 +168,13 @@ with open(APP_DIR / "landing_songs.json", encoding="utf-8") as landing_file:
     LANDING_ROWS = [song["row"] for song in json.load(landing_file)
                     if song["row"] < len(CATALOG) and CATALOG.at[song["row"], "name"] == song["name"]]
 LANDING_COVERS = 24
-STARTERS = 12  # covers to start from under the search of the other pages
+STARTERS = 16  # covers to start from under the search of the other pages (two rows of 8)
+
+# For you: the songs with the most Last.fm listeners (src/build_for_you_data.py). ALS knows them well,
+# so starting from them gives listening-based picks instead of the sound-only backup
+with open(APP_DIR / "listener_favorites.json", encoding="utf-8") as favorites_file:
+    FAVORITE_ROWS = [song["row"] for song in json.load(favorites_file)
+                     if song["row"] < len(CATALOG) and CATALOG.at[song["row"], "name"] == song["name"]]
 # "Dreams - 2004 Remaster" -> "Dreams": the version details are too long for the small captions
 VERSION_DETAILS = re.compile(r" - .*(remaster|version|edit|mono|stereo|mix|live).*$", re.IGNORECASE)
 
@@ -183,7 +189,7 @@ def landing_covers():
 
 # the decade filters of the home page: the most popular songs of each decade, one per artist
 DECADES = [1960, 1970, 1980, 1990, 2000, 2010]
-DECADE_SONGS = 12
+DECADE_SONGS = 16
 # Christmas songs top the popularity of several decades, but they are a poor way to start (same list as build_app_data.py)
 HOLIDAY_TITLES = re.compile(r"christmas|xmas|jingle|santa|snow|sleigh|reindeer|navidad|noel|holiday|mistletoe|"
                             r"silent night|wonderful time of the year", re.IGNORECASE)
@@ -199,11 +205,18 @@ DECADE_ROWS = {
 # the example on the home page, computed by the real model when the server starts
 EXAMPLE_ROW = int(CATALOG.loc[(CATALOG["name"] == "Billie Jean") & (CATALOG["main_artist"] == "Michael Jackson"),
                               "popularity"].idxmax())
-EXAMPLE = audio_similarity.recommend(CATALOG, SCALED, UNIT, [EXAMPLE_ROW], n=5)
+EXAMPLE = audio_similarity.recommend(CATALOG, SCALED, UNIT, [EXAMPLE_ROW], n=6)
 
 
 def decade_covers(decade):
     songs = [song for song in song_details(DECADE_ROWS[decade]) if song["cover"]]
+    for song in songs:
+        song["name"] = VERSION_DETAILS.sub("", song["name"])
+    return songs
+
+
+def favorite_covers():
+    songs = [song for song in song_details(FAVORITE_ROWS) if song["cover"]]
     for song in songs:
         song["name"] = VERSION_DETAILS.sub("", song["name"])
     return songs
@@ -215,6 +228,7 @@ def warm_up():
     song_details([EXAMPLE_ROW] + EXAMPLE["row"].tolist())
     for decade in DECADES:
         song_details(DECADE_ROWS[decade])
+    song_details(FAVORITE_ROWS)
 
 
 threading.Thread(target=warm_up, daemon=True).start()
@@ -256,6 +270,8 @@ def more_like_this():
 @app.route("/instant-start")
 def instant_start():
     query = read_query()
+    decade = request.args.get("decade", type=int)
+    decade = decade if decade in DECADE_ROWS else None
     picked = read_rows(request.args.get("songs", ""), limit=SONGS_TO_START)
 
     matches, recommendations, spread_warning = [], [], False
@@ -267,7 +283,9 @@ def instant_start():
         recommendations = song_details(result["row"].tolist(), because=result["because"].tolist())
 
     return render_template("instant_start.html", query=query, matches=matches, picked=song_details(picked),
-                           starters=[song for song in landing_covers() if song["row"] not in picked][:STARTERS],
+                           starters=[song for song in (decade_covers(decade) if decade else landing_covers())
+                                     if song["row"] not in picked][:STARTERS],
+                           decades=DECADES, decade=decade,
                            songs_to_start=SONGS_TO_START, spread_warning=spread_warning,
                            recommendations=recommendations)
 
@@ -281,14 +299,15 @@ def for_you_page():
     if len(picked) < SONGS_TO_START and len(query) >= 2:
         matches = [song for song in search(query.lower()) if song["row"] not in picked]
     if len(picked) == SONGS_TO_START:
-        rows, reasons, uses_listens = FOR_YOU.recommend(picked, n=N_RECOMMENDATIONS)
+        # 16: at most 6 from the visitor's artists (2 each), so the discoveries fill a row too
+        rows, reasons, uses_listens = FOR_YOU.recommend(picked, n=2 * N_RECOMMENDATIONS)
         recommendations = song_details(rows, because=reasons)
 
     # two rows: more from the artists the visitor picked, then the discoveries (listens or sound)
     same_artist = [song for song in recommendations if song["because"].startswith("More from")]
     discoveries = [song for song in recommendations if not song["because"].startswith("More from")]
     return render_template("for_you.html", query=query, matches=matches, picked=song_details(picked),
-                           starters=[song for song in landing_covers() if song["row"] not in picked][:STARTERS],
+                           starters=[song for song in favorite_covers() if song["row"] not in picked][:STARTERS],
                            songs_to_start=SONGS_TO_START, uses_listens=uses_listens,
                            recommendations=recommendations, same_artist=same_artist, discoveries=discoveries)
 

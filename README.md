@@ -8,7 +8,7 @@ You can pick a song and get others that sound like it, or choose three songs you
 
 ## Key features
 
-- More like this: pick any song and get ten that sound close to it, with a 30-second preview.
+- More like this: pick any song and get eight that sound close to it, with a 30-second preview.
 - Instant start: choose three songs you like and get recommendations right away, no account needed.
 - For you: picks based on what people with a similar taste listen to.
 

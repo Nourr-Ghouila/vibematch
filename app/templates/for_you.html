@@ -20,7 +20,7 @@
   {% if picked|length < songs_to_start %}
     {% if not query %}
       <section class="section" aria-labelledby="start-title">
-        <h2 id="start-title" class="section-title">Or pick from these</h2>
+        <h2 id="start-title" class="section-title">Popular with listeners</h2>
         {{ song_row(starters, pick_url=url_for('for_you') ~ '?songs=' ~ prefix ~ '{row}') }}
       </section>
     {% endif %}

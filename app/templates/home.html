@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% from "_songs.html" import search_box, song_grid, song_row %}
+{% from "_songs.html" import search_box, song_grid, song_row, decade_filters %}
 
 {% block title %}Find your next song{% endblock %}
 {% block main_class %}home{% endblock %}
@@ -13,7 +13,7 @@
 
   <ul class="ways">
     {% for endpoint, title, text in [
-         ("more_like_this", "More like this", "One song in, nine that sound like it"),
+         ("more_like_this", "More like this", "One song in, eight that sound like it"),
          ("instant_start", "Instant start", "Pick three songs and get a mix right away"),
          ("for_you", "For you", "What people with your taste play next")] %}
       <li>
@@ -32,7 +32,7 @@
       <img class="example-cover" src="{{ example.cover }}" alt="" width="40" height="40" crossorigin="anonymous" data-tint-from>
       <span class="label">Because you like</span>
       <a href="{{ url_for('more_like_this', song=example.row) }}">{{ example.name }}</a>
-      <span class="muted">{{ example.artists }}</span>
+      <span class="example-artist">{{ example.artists }}</span>
     </h2>
     {{ song_row(example_songs) }}
   </section>
@@ -40,12 +40,7 @@
   <section id="start" class="section" aria-labelledby="start-title">
     <div class="start-head">
       <h2 id="start-title" class="section-title">Start from a song</h2>
-      <nav class="filters" aria-label="Decades">
-        <a href="{{ url_for('home') }}#start" {% if not decade %}aria-current="true"{% endif %}>All</a>
-        {% for d in decades %}
-          <a href="{{ url_for('home', decade=d) }}#start" {% if decade == d %}aria-current="true"{% endif %}>{{ d if d >= 2000 else d % 100 }}s</a>
-        {% endfor %}
-      </nav>
+      {{ decade_filters("home", decades, decade) }}
     </div>
     {{ song_grid(covers) }}
   </section>

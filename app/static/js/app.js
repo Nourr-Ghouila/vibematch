@@ -133,3 +133,22 @@ document.querySelectorAll("[data-tint]").forEach((block) => {
   };
   if (image.complete && image.naturalWidth) paint(); else image.addEventListener("load", paint);
 });
+
+// the arrows of the rows that scroll sideways: shown only when there is more to see on that side
+document.querySelectorAll("[data-scroller]").forEach((scroller) => {
+  const list = scroller.querySelector("[data-scroll-list]");
+  const prev = scroller.querySelector('[data-scroll="-1"]');
+  const next = scroller.querySelector('[data-scroll="1"]');
+  const update = () => {
+    const cover = list.querySelector("img");
+    if (cover) scroller.style.setProperty("--cover-size", `${cover.clientWidth}px`);
+    prev.hidden = list.scrollLeft <= 4;
+    next.hidden = list.scrollLeft + list.clientWidth >= list.scrollWidth - 4;
+  };
+  [prev, next].forEach((button) => button.addEventListener("click", () => {
+    list.scrollBy({ left: Number(button.dataset.scroll) * list.clientWidth * 0.9 });
+  }));
+  list.addEventListener("scroll", update, { passive: true });
+  addEventListener("resize", update);
+  update();
+});

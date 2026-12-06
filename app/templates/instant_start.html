@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% from "_songs.html" import search_box, song_grid, song_row, slots %}
+{% from "_songs.html" import search_box, song_grid, song_row, slots, decade_filters %}
 
 {% block title %}Instant start{% endblock %}
 
@@ -19,8 +19,11 @@
 
   {% if picked|length < songs_to_start %}
     {% if not query %}
-      <section class="section" aria-labelledby="start-title">
-        <h2 id="start-title" class="section-title">Or pick from these</h2>
+      <section id="start" class="section" aria-labelledby="start-title">
+        <div class="start-head">
+          <h2 id="start-title" class="section-title">Or pick from these</h2>
+          {{ decade_filters("instant_start", decades, decade, {"songs": picked_text} if picked_text else {}) }}
+        </div>
         {{ song_row(starters, pick_url=url_for('instant_start') ~ '?songs=' ~ prefix ~ '{row}') }}
       </section>
     {% endif %}

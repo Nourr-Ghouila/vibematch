@@ -260,7 +260,8 @@ main { padding-top: 2rem; padding-bottom: 5rem; }
 }
 @media (min-width: 560px) { .covers { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 @media (min-width: 820px) { .covers { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
-@media (min-width: 1150px) { .covers { grid-template-columns: repeat(6, minmax(0, 1fr)); } }
+@media (min-width: 1000px) { .covers { grid-template-columns: repeat(6, minmax(0, 1fr)); } }
+@media (min-width: 1300px) { .covers { grid-template-columns: repeat(8, minmax(0, 1fr)); } }
 .covers li { position: relative; min-width: 0; }
 .cover-link { display: block; text-decoration: none; }
 .cover-frame { display: block; overflow: hidden; border-radius: var(--radius); }
@@ -283,20 +284,42 @@ main { padding-top: 2rem; padding-bottom: 5rem; }
 /* the cover you just clicked: marked as chosen while the next page loads */
 .cover-link.is-picked .cover-frame { outline: 2px solid var(--accent); outline-offset: 2px; }
 
-/* rows that scroll sideways (with the finger on a phone) */
+/* rows that scroll sideways: with the finger on a phone, with two small arrows on a computer (no scrollbar) */
+.scroller { position: relative; }
 .covers.covers-scroll {
   display: grid;
   grid-auto-flow: column;
-  grid-auto-columns: minmax(150px, 44%);
+  grid-auto-columns: 40%;
   grid-template-columns: none;
   overflow-x: auto;
   scroll-snap-type: x mandatory;
-  padding-bottom: 0.75rem;
-  scrollbar-width: thin;
+  scroll-behavior: smooth;
+  scrollbar-width: none;
 }
-@media (min-width: 560px) { .covers.covers-scroll { grid-auto-columns: minmax(170px, calc((100% - 4rem) / 5)); } }
-@media (min-width: 1150px) { .covers.covers-scroll { grid-auto-columns: calc((100% - 5rem) / 6); } }
+.covers.covers-scroll::-webkit-scrollbar { display: none; }
+@media (min-width: 560px) { .covers.covers-scroll { grid-auto-columns: calc((100% - 3rem) / 4); } }
+@media (min-width: 1000px) { .covers.covers-scroll { grid-auto-columns: calc((100% - 5rem) / 6); } }
+@media (min-width: 1300px) { .covers.covers-scroll { grid-auto-columns: calc((100% - 7rem) / 8); } }
 .covers-scroll li { scroll-snap-align: start; }
+.scroll-arrow {
+  position: absolute;
+  top: calc(var(--cover-size, 120px) / 2 - 16px);
+  width: 32px;
+  height: 32px;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--border);
+  border-radius: 50%;
+  background: var(--surface);
+  color: var(--text);
+  cursor: pointer;
+  z-index: 2;
+}
+.scroll-arrow:hover { border-color: var(--muted); }
+.scroll-prev { left: -14px; }
+.scroll-next { right: -14px; }
+.scroll-arrow[hidden] { display: none; }
+@media (hover: none) { .scroll-arrow { display: none; } }
 
 /* play button: on hover or keyboard focus, always on a touch screen, and while it plays */
 .play {
@@ -323,16 +346,15 @@ main { padding-top: 2rem; padding-bottom: 5rem; }
   list-style: none;
   margin: 0 0 var(--space);
   padding: 0;
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr));
-  gap: 1rem;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
 }
 .way {
   display: flex;
   align-items: center;
-  gap: 1.25rem;
-  height: 100%;
-  padding: 1rem;
+  gap: 1rem;
+  padding: 0.6rem 1.25rem 0.6rem 0.6rem;
   border: 1px solid var(--border);
   border-radius: var(--radius);
   background: var(--surface);
@@ -341,12 +363,12 @@ main { padding-top: 2rem; padding-bottom: 5rem; }
 }
 .way-title { font-family: "Archivo", sans-serif; font-stretch: 125%; font-weight: 600; transition: transform 0.25s ease; }
 .collage { display: flex; flex: none; }
-.collage img { width: 64px; border-radius: 6px; border: 2px solid var(--surface); transition: transform 0.25s ease; }
-.collage img + img { margin-left: -36px; }
+.collage img { width: 48px; border-radius: 6px; border: 2px solid var(--surface); transition: transform 0.25s ease; }
+.collage img + img { margin-left: -28px; }
 .way:hover { border-color: var(--muted); }
-.way:hover .collage img:nth-child(2) { transform: translateX(14px); }
-.way:hover .collage img:nth-child(3) { transform: translateX(28px); }
-.way:hover .way-title { transform: translateX(28px); }
+.way:hover .collage img:nth-child(2) { transform: translateX(10px); }
+.way:hover .collage img:nth-child(3) { transform: translateX(20px); }
+.way:hover .way-title { transform: translateX(20px); }
 
 /* "Because you like Billie Jean" and the chosen song of More like this: a light tint of the cover
    (read from the image in app.js; Deezer allows it with CORS) */
@@ -358,9 +380,11 @@ main { padding-top: 2rem; padding-bottom: 5rem; }
 }
 .example-cover { width: 40px; height: 40px; border-radius: 6px; object-fit: cover; align-self: center; }
 .example .section-title a { text-decoration-thickness: 1px; text-underline-offset: 4px; }
-/* the example covers are a bit bigger than the grid: 5 per row instead of 6 */
-@media (min-width: 820px) {
-  .example .covers.covers-scroll { grid-auto-flow: row; grid-template-columns: repeat(5, minmax(0, 1fr)); overflow: visible; }
+.example-artist { font-family: "Manrope", sans-serif; font-stretch: 100%; font-weight: 400; font-size: 0.85rem; color: var(--muted); }
+/* the example covers are a bit bigger than the suggestions: 6 per row instead of 8 */
+@media (min-width: 1000px) {
+  .example .covers.covers-scroll { grid-auto-flow: row; grid-template-columns: repeat(6, minmax(0, 1fr)); overflow: visible; }
+  .example .scroll-arrow { display: none; }
 }
 
 /* home: decade filters */
@@ -411,7 +435,7 @@ main { padding-top: 2rem; padding-bottom: 5rem; }
   margin: 0 0 1.25rem;
   padding: 0;
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 140px));
+  grid-template-columns: repeat(3, 96px);
   gap: 0.75rem;
 }
 .slot {
@@ -423,9 +447,11 @@ main { padding-top: 2rem; padding-bottom: 5rem; }
   display: grid;
   place-items: center;
 }
-.slot.next { border-color: var(--accent); }
-.slot-number { font-family: "Archivo", sans-serif; font-stretch: 125%; font-size: 1.4rem; color: var(--muted); }
-.slot.filled { display: block; aspect-ratio: auto; border: none; text-align: left; }
+.slot { align-content: center; gap: 0.1rem; color: var(--muted); }
+.slot.next { border-color: var(--accent); color: var(--accent); }
+.slot .icon { font-size: 22px; }
+.slot-number { font-size: 0.75rem; }
+.slot.filled { display: block; place-items: normal; aspect-ratio: auto; border: none; text-align: left; }
 .slot img { border-radius: var(--radius); }
 .slot-name, .slot-artist { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 0.85rem; }
 .slot-name { font-weight: 500; margin-top: 0.4rem; }
