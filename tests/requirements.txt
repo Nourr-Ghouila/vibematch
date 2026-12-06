@@ -1,0 +1,5 @@
+# what the tests need on top of the app: pytest, implicit for the ALS check, scikit-learn for src/build_app_data.py
+-r ../app/requirements.txt
+pytest==9.2.0
+implicit==0.7.3
+scikit-learn==1.9.1
