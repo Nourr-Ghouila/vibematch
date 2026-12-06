@@ -1,5 +1,7 @@
 # 🎧 VibeMatch
 
+[![tests](https://github.com/Nourr-Ghouila/vibematch/actions/workflows/tests.yml/badge.svg)](https://github.com/Nourr-Ghouila/vibematch/actions/workflows/tests.yml)
+
 My final project for the GOMYCODE Data Scientist program: a music recommender built on 164,656 Spotify songs from 1921 to 2020. It's live at https://vibematch-9inh.onrender.com (free hosting, so the first load can take a minute).
 
 You can pick a song and get others that sound like it, or choose three songs you like on your first visit and get recommendations right away. Both use cosine similarity on 9 standardized audio features. "For you" adds ALS, trained on the Last.fm-1K listening histories I matched to the catalog.
@@ -45,6 +47,8 @@ python -m venv .venv
 pip install -r app/requirements.txt
 flask --app app.server run        # then open http://127.0.0.1:5000
 ```
+
+The tests don't need the data or the network: `pip install -r tests/requirements.txt`, then `pytest`. They also run on every pull request.
 
 To rebuild everything from the raw data, put the [Spotify dataset](https://www.kaggle.com/datasets/vatsalmavani/spotify-dataset) in `data/raw/Spotify/` and [Last.fm-1K](http://ocelma.net/MusicRecommendationDataset/lastfm-1K.html) in `data/raw/lastfm-1k/`, install `requirements.txt`, run the notebooks in order, then `python src/build_app_data.py` and `python src/build_for_you_data.py` to rebuild the app's data.
 
