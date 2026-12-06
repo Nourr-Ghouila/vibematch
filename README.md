@@ -50,7 +50,7 @@ flask --app app.server run        # then open http://127.0.0.1:5000
 
 The tests don't need the data or the network: `pip install -r tests/requirements.txt`, then `pytest`. They also run on every pull request.
 
-To rebuild everything from the raw data, put the [Spotify dataset](https://www.kaggle.com/datasets/vatsalmavani/spotify-dataset) in `data/raw/Spotify/` and [Last.fm-1K](http://ocelma.net/MusicRecommendationDataset/lastfm-1K.html) in `data/raw/lastfm-1k/`, install `requirements.txt`, run the notebooks in order, then `python src/build_app_data.py` and `python src/build_for_you_data.py` to rebuild the app's data.
+To rebuild everything from the raw data, put the [Spotify dataset](https://www.kaggle.com/datasets/vatsalmavani/spotify-dataset) in `data/raw/Spotify/` and [Last.fm-1K](http://ocelma.net/MusicRecommendationDataset/lastfm-1K.html) in `data/raw/lastfm-1k/`, install `requirements.txt` and run `python src/rebuild.py`. It runs the notebooks in order, rebuilds the app files and the tests (`--app-only` skips the notebooks). `app/model_info.json` records the data period, the settings and the test results of the model the app uses.
 
 ## Data and limitations
 

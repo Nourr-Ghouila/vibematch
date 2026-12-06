@@ -54,6 +54,13 @@ def test_live_search(client):
     assert songs and {"row", "name", "artists", "year"} <= set(songs[0])
 
 
+def test_the_footer_says_which_model_runs(client):
+    import json
+    info = json.load(open("app/model_info.json", encoding="utf-8"))
+    assert info["als"]["factors"] == 64 and info["hybrid"]["weight"] == 0.25
+    assert b"Model trained on Last.fm listens from 2005 to 2009" in client.get("/").data
+
+
 def test_health(client):
     response = client.get("/health")
     assert response.status_code == 200 and response.data == b"ok"

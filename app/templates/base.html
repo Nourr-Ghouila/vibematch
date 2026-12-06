@@ -46,6 +46,7 @@
 
   <footer class="site-footer">
     <p>Nour Ghouila · <a href="https://github.com/Nourr-Ghouila/vibematch">Code on GitHub</a> · Covers and previews from Deezer</p>
+    <p>Model trained on Last.fm listens from {{ model_info.listening_data.from[:4] }} to {{ model_info.listening_data.to[:4] }}, built {{ model_info.built_on }}</p>
   </footer>
 
   {# shown only while a preview plays #}

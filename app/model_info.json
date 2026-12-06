@@ -1,0 +1,58 @@
+{
+ "built_on": "2026-12-06",
+ "listening_data": {
+  "source": "Last.fm-1K",
+  "from": "2005-02-14",
+  "to": "2009-06-19",
+  "users": 990,
+  "user_song_pairs": 975788,
+  "songs_with_a_vector": 54867
+ },
+ "als": {
+  "factors": 64,
+  "regularization": 0.05,
+  "alpha": 10,
+  "iterations": 20,
+  "random_state": 42,
+  "trained_on": "log1p(plays), all the listens",
+  "saved_as": "float16, 7.2 MB"
+ },
+ "hybrid": {
+  "weight": 0.25,
+  "artist_bonus": 10,
+  "max_per_artist": 2
+ },
+ "test_results": {
+  "full history (notebook 06)": {
+   "als": {
+    "precision@10": 0.2801,
+    "ndcg@10": 0.2942
+   },
+   "popularity": {
+    "precision@10": 0.1192,
+    "ndcg@10": 0.1257
+   }
+  },
+  "3 songs, like the app (notebook 08, mean of 3 seeds)": {
+   "hybrid": {
+    "precision@10": 0.1258,
+    "ndcg@10": 0.1413
+   },
+   "als": {
+    "precision@10": 0.1183,
+    "ndcg@10": 0.1322
+   },
+   "popularity": {
+    "precision@10": 0.1178,
+    "ndcg@10": 0.1244
+   }
+  }
+ },
+ "versions": {
+  "python": "3.14.6",
+  "implicit": "0.7.3",
+  "numpy": "2.5.5",
+  "pandas": "3.1.1",
+  "scikit-learn": "1.9.1"
+ }
+}
