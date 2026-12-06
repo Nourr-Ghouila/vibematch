@@ -16,13 +16,15 @@ from pathlib import Path
 
 from flask import Flask, jsonify, render_template, request
 
-from src import audio_similarity, deezer
+from src import audio_similarity, deezer, for_you
 
 APP_DIR = Path(__file__).parent
 app = Flask(__name__)
 
 CATALOG = audio_similarity.load_catalog(APP_DIR / "catalog.parquet")
 SCALED, UNIT = audio_similarity.build_vectors(CATALOG)
+# the ALS song vectors and the same-artist rule of notebook 08 (built by src/build_for_you_data.py)
+FOR_YOU = for_you.ForYou(APP_DIR / "for_you.npz", CATALOG, SCALED)
 
 N_RECOMMENDATIONS = 9
 SONGS_TO_START = 3
@@ -41,27 +43,7 @@ MENU = [
     ("more_like_this", "More like this", "graphic_eq"),
     ("instant_start", "Instant start", "bolt"),
     ("for_you", "For you", "favorite"),
-    ("mood", "Mood", "mood"),
-    ("genre", "Genre", "album"),
-    ("insights", "Insights", "insights"),
 ]
-
-COMING_SOON = {
-    "for_you": ("For you",
-                "Personalized recommendations learned from the listening habits of people with a taste like yours.",
-                "Built with collaborative filtering (ALS) on real listening histories from Last.fm."),
-    "mood": ("Mood",
-             'Describe what you want in plain words, like "something calm to study late at night", and get '
-             "matching songs, or open a ready-made playlist such as Acoustic chill or Party.",
-             "Built with Sentence-BERT for the search and K-Means for the playlists."),
-    "genre": ("Genre",
-              "Upload an MP3: VibeMatch listens to it, predicts its genre with a confidence score and suggests "
-              "similar songs from the catalog.",
-              "Built with a neural network trained on mel-spectrograms, images of the sound."),
-    "insights": ("Insights",
-                 "Charts on genres, moods and a century of musical trends, from the 1920s to 2020.",
-                 "Built from the exploratory analysis of the 170,000 Spotify songs."),
-}
 
 
 @app.context_processor
@@ -93,7 +75,7 @@ def deezer_infos(songs):
         return [_deezer_store[song][1] if song in _deezer_store else None for song in songs]
 
 
-def song_details(rows, because=None):
+def song_details(rows, because=None, because_icons=None):
     """The songs as dictionaries for the templates, with their cover and preview."""
     songs = CATALOG.loc[rows]
     infos = deezer_infos(list(zip(songs["base_title"], songs["main_artist"])))
@@ -107,6 +89,7 @@ def song_details(rows, because=None):
             "cover": info["cover"] if info and info["cover"] else None,
             "preview": info["preview"] if info else None,
             "because": because[position] if because is not None else None,
+            "because_icon": because_icons[position] if because_icons is not None else "graphic_eq",
         })
     return details
 
@@ -191,20 +174,30 @@ def instant_start():
                            recommendations=recommendations)
 
 
+# the icon of each reason under a For you song
+REASON_ICONS = {"More from": "person", "Played by": "group", "Close in": "graphic_eq"}
+
+
+@app.route("/for-you", endpoint="for_you")
+def for_you_page():
+    query = request.args.get("q", "").strip()
+    picked = read_rows(request.args.get("songs", ""), limit=SONGS_TO_START)
+
+    matches, recommendations, uses_listens = [], [], True
+    if len(picked) < SONGS_TO_START and len(query) >= 2:
+        matches = [song for song in search(query.lower()) if song["row"] not in picked]
+    if len(picked) == SONGS_TO_START:
+        rows, reasons, uses_listens = FOR_YOU.recommend(picked, n=N_RECOMMENDATIONS)
+        icons = [next(icon for start, icon in REASON_ICONS.items() if reason.startswith(start)) for reason in reasons]
+        recommendations = song_details(rows, because=reasons, because_icons=icons)
+
+    return render_template("for_you.html", query=query, matches=matches, picked=song_details(picked),
+                           songs_to_start=SONGS_TO_START, uses_listens=uses_listens,
+                           recommendations=recommendations)
+
+
 @app.route("/api/search")
 def api_search():
     """Live suggestions while the visitor types (used by static/js/app.js)."""
     query = request.args.get("q", "").strip()
     return jsonify(list(search(query.lower())) if len(query) >= 2 else [])
-
-
-def coming_soon_page(endpoint):
-    """Builds the view of a page that is not ready yet."""
-    def view():
-        title, what, how = COMING_SOON[endpoint]
-        return render_template("coming_soon.html", title=title, what=what, how=how)
-    return view
-
-
-for endpoint in COMING_SOON:
-    app.add_url_rule(f"/{endpoint.replace('_', '-')}", endpoint, coming_soon_page(endpoint))

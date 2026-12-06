@@ -63,7 +63,7 @@
         <div class="card-body">
           <p class="song-name">{{ song.name }}</p>
           <p class="muted">{{ song.artists }} · {{ song.year }}</p>
-          <p class="because"><span class="icon" aria-hidden="true">graphic_eq</span>{{ song.because }}</p>
+          <p class="because"><span class="icon" aria-hidden="true">{{ song.because_icon or "graphic_eq" }}</span>{{ song.because }}</p>
           {{ preview(song) }}
         </div>
       </li>

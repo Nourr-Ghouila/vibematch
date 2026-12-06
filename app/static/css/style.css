@@ -315,8 +315,8 @@ main { padding-top: 4rem; padding-bottom: 6rem; }
 .remove:hover { color: var(--text); background: var(--field); }
 
 /* the recommended songs: big covers in a grid that goes down to one column on a phone */
-.section-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem; }
-.section-head h3 { margin-bottom: 1.25rem; }
+.section-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem; margin: 3.5rem 0 1.25rem; }
+.section-head h3 { margin: 0; }
 .grid {
   list-style: none;
   margin: 0;
@@ -353,18 +353,7 @@ audio { width: 100%; height: 42px; }
 }
 .notice .icon { color: var(--accent); }
 
-.badge {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.35rem;
-  padding: 0.35rem 0.9rem;
-  border-radius: 999px;
-  background: var(--accent-soft);
-  color: var(--accent);
-  font-weight: 600;
-  font-size: 0.95rem;
-  margin: 0.5rem 0 1.5rem;
-}
+.actions { display: flex; flex-wrap: wrap; gap: 0.75rem; }
 
 /* footer: small, discreet and centered */
 .site-footer {
