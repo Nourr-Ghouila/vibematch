@@ -91,3 +91,23 @@ def test_very_long_searches_are_cut(client, monkeypatch):
 def test_other_http_errors_use_the_app_page(client):
     response = client.post("/for-you")
     assert response.status_code == 405 and b"Back to the home page" in response.data
+
+
+def test_reason_tags_are_short():
+    from app.server import reason_tags
+    assert reason_tags("Both very danceable and loud, but more live") == ["danceable", "loud", "more live"]
+    assert reason_tags("Similar overall profile, but calmer") == ["similar", "calmer"]
+    assert reason_tags("Played by people who listen to your songs") == ["Fans also play"]
+    assert reason_tags("More from Björk") == ["More from Björk"]
+
+
+@pytest.mark.parametrize("url", ["/?decade=1980", "/?decade=1234", "/more-like-this?song=11283", "/instant-start?songs=34025"])
+def test_design_pages(client, url):
+    page = client.get(url)
+    assert page.status_code == 200
+
+
+def test_home_shows_the_real_example_and_the_decades(client):
+    page = client.get("/?decade=1980").data
+    assert b"Because you like" in page and b"Billie Jean" in page
+    assert b'aria-current="true">80s' in page

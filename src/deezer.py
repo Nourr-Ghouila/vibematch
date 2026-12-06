@@ -66,7 +66,9 @@ def search_track(title, artist, session=None):
 
     track = tracks[0]
     return {
-        "cover": track.get("album", {}).get("cover_big") or None,
+        # 250 px for the grids, 500 px for the one big cover of More like this
+        "cover": track.get("album", {}).get("cover_medium") or track.get("album", {}).get("cover_big") or None,
+        "cover_big": track.get("album", {}).get("cover_big") or None,
         "preview": track.get("preview") or None,   # some tracks have no preview: an empty text becomes None
         "link": track.get("link") or None,
     }

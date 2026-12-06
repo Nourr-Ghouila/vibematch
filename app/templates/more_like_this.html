@@ -1,28 +1,50 @@
 {% extends "base.html" %}
-{% from "_songs.html" import search_box, song_tile, song_grid %}
+{% from "_songs.html" import search_box, song_grid, song_row, cover_img, play_button %}
 
-{% block title %}More like this{% endblock %}
+{% block title %}{{ "Songs like " ~ chosen.name if chosen else "More like this" }}{% endblock %}
 
 {% block content %}
-  <section class="intro">
-    <h2>More like this</h2>
-    <p>Pick a song you love: VibeMatch finds songs that sound like it, from any artist and any decade.</p>
-  </section>
-
-  {{ search_box(url_for('more_like_this'), "Search for a song", query, matches,
-                url_for('more_like_this') ~ "?song={row}") }}
-
   {% if chosen %}
-    <section aria-labelledby="chosen-title">
-      <h3 id="chosen-title" class="section-label">Your song</h3>
-      <div class="tiles">{{ song_tile(chosen) }}</div>
+    {# one song at the center: its big cover, its sound profile, in a light tint of its cover #}
+    <section class="chosen" data-tint aria-labelledby="chosen-title">
+      <div class="chosen-cover">
+        <img src="{{ chosen.cover_big or chosen.cover or url_for('static', filename='img/default_cover.png') }}"
+             alt="Cover of {{ chosen.name }} by {{ chosen.artists }}" width="240" height="240" crossorigin="anonymous" data-tint-from>
+        {{ play_button(chosen) }}
+      </div>
+      <div class="chosen-text">
+        <p class="label">Songs like</p>
+        <h1 id="chosen-title">{{ chosen.name }}</h1>
+        <p class="muted">{{ chosen.artists }} · {{ chosen.year }}</p>
+        <dl class="profile" aria-label="Sound profile, compared with the whole catalog">
+          {% for label, value in profile %}
+            <div title="{{ label }}: more than {{ value }}% of the songs">
+              <dt>{{ label }}</dt>
+              <dd><span class="bar" style="--value: {{ value }}%"></span></dd>
+            </div>
+          {% endfor %}
+        </dl>
+      </div>
     </section>
 
-    <section aria-labelledby="results-title">
-      <h3 id="results-title">Songs with the same vibe</h3>
+    <section class="section" aria-labelledby="results-title">
+      <h2 id="results-title" class="section-title">Same vibe</h2>
       {{ song_grid(recommendations) }}
     </section>
-  {% elif not query %}
-    <p class="muted">For example, try <em>Billie Jean</em>, <em>Bohemian Rhapsody</em> or an artist you like.</p>
+
+    <section class="section" aria-label="Search another song">
+      {{ search_box(url_for('more_like_this'), "Search another song", query, matches, url_for('more_like_this') ~ "?song={row}") }}
+    </section>
+  {% else %}
+    <section class="page-head">
+      <h1>More like this</h1>
+      {{ search_box(url_for('more_like_this'), "Search a song", query, matches, url_for('more_like_this') ~ "?song={row}") }}
+    </section>
+    {% if not query %}
+      <section class="section" aria-labelledby="start-title">
+        <h2 id="start-title" class="section-title">Start from a song</h2>
+        {{ song_row(starters) }}
+      </section>
+    {% endif %}
   {% endif %}
 {% endblock %}

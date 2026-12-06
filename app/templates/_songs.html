@@ -1,72 +1,88 @@
-{# Pieces shared by the pages: the search box, the song cards and the small chosen-song tiles #}
+{# Pieces shared by the pages: the search box, the covers and the rows of songs #}
 
-{% macro search_box(action, label, query, matches, pick_url, hidden={}, large=False) %}
+{% macro search_box(action, label, query, matches, pick_url, hidden={}) %}
   {# pick_url contains {row}: the JavaScript and the server results both replace it with the row of the song #}
-  <form class="search{% if large %} search-large{% endif %}" action="{{ action }}" method="get" role="search" data-search data-pick-url="{{ pick_url }}">
+  <form class="search" action="{{ action }}" method="get" role="search" data-search data-pick-url="{{ pick_url }}">
     {% for name, value in hidden.items() %}<input type="hidden" name="{{ name }}" value="{{ value }}">{% endfor %}
-    <label for="search-input" {% if large %}class="visually-hidden"{% endif %}>{{ label }}</label>
+    <label for="search-input" class="visually-hidden">{{ label }}</label>
     <div class="search-field">
-      <span class="icon" aria-hidden="true">search</span>
-      <input id="search-input" name="q" type="search" value="{{ query }}" placeholder="Type a title or an artist"
-             autocomplete="off" minlength="2" aria-describedby="search-help">
-      <button class="button" type="submit">Search</button>
+      <input id="search-input" name="q" type="search" value="{{ query }}" placeholder="Search a song or an artist"
+             autocomplete="off" minlength="2">
+      <button class="search-submit" type="submit" aria-label="Search"><span class="icon" aria-hidden="true">search</span></button>
     </div>
-    <p id="search-help" class="muted small{% if large %} visually-hidden{% endif %}">Pick a song in the list to see the recommendations.</p>
     <ul class="suggestions" data-suggestions {% if not matches %}hidden{% endif %}>
       {% for song in matches %}
-        <li><a href="{{ pick_url | replace('{row}', song.row|string) }}">
+        <li><a href="{{ pick_url | replace('{row}', song.row|string) }}" data-pick>
           <span class="suggestion-name">{{ song.name }}</span>
           <span class="muted">{{ song.artists }} · {{ song.year }}</span>
         </a></li>
       {% endfor %}
     </ul>
-    {% if query and query|length >= 2 and not matches %}
-      <p class="muted" data-no-match>No song found. Try another spelling or only the artist.</p>
-    {% endif %}
+    <p class="muted no-match" data-no-match {% if not (query and query|length >= 2 and not matches) %}hidden{% endif %}>No song found. Try another spelling or only the artist.</p>
   </form>
 {% endmacro %}
 
-{% macro cover(song, size) %}
-  <img src="{{ song.cover or url_for('static', filename='img/default_cover.png') }}"
-       alt="Album cover of {{ song.name }}" width="{{ size }}" height="{{ size }}" loading="lazy">
+{% macro cover_img(song, size, big=False) %}
+  <img src="{{ (song.cover_big if big and song.cover_big else song.cover) or url_for('static', filename='img/default_cover.png') }}"
+       alt="Cover of {{ song.name }} by {{ song.artists }}" width="{{ size }}" height="{{ size }}" loading="lazy" decoding="async">
 {% endmacro %}
 
-{% macro preview(song) %}
+{% macro play_button(song) %}
   {% if song.preview %}
-    <audio controls preload="none" src="{{ song.preview }}" aria-label="30-second preview of {{ song.name }}"></audio>
-  {% else %}
-    <p class="muted small">No preview available for this song.</p>
+    <button class="play" type="button" data-preview="{{ song.preview }}" data-title="{{ song.name }}"
+            data-artist="{{ song.artists }}" data-cover="{{ song.cover or '' }}" aria-label="Play 30 seconds of {{ song.name }}">
+      <span class="icon" aria-hidden="true">play_arrow</span>
+    </button>
   {% endif %}
 {% endmacro %}
 
-{% macro song_tile(song, remove_url=None) %}
-  <div class="tile">
-    {{ cover(song, 88) }}
-    <div class="tile-text">
-      <p class="song-name">{{ song.name }}</p>
-      <p class="muted">{{ song.artists }} · {{ song.year }}</p>
-      {{ preview(song) }}
-    </div>
-    {% if remove_url %}
-      <a class="remove" href="{{ remove_url }}" aria-label="Remove {{ song.name }}">
-        <span class="icon" aria-hidden="true">close</span>
-      </a>
-    {% endif %}
-  </div>
+{# one cover: the cover and the title lead to url, the reason is a few short tags (the full sentence on hover) #}
+{% macro cover_item(song, url) %}
+  <li>
+    <a class="cover-link" href="{{ url }}" data-pick>
+      <span class="cover-frame">{{ cover_img(song, 250) }}</span>
+      <span class="cover-name">{{ song.name }}</span>
+      <span class="cover-artist">{{ song.artists }} · {{ song.year }}</span>
+    </a>
+    {% if song.tags %}<span class="tags" title="{{ song.because }}">{{ song.tags | join(' · ') }}</span>{% endif %}
+    {{ play_button(song) }}
+  </li>
 {% endmacro %}
 
-{% macro song_grid(songs) %}
-  <ul class="grid">
+{# a grid of covers (wraps on several rows), or a row that scrolls sideways #}
+{% macro song_grid(songs, class="") %}
+  <ul class="covers {{ class }}">
+    {% for song in songs %}{{ cover_item(song, url_for('more_like_this', song=song.row)) }}{% endfor %}
+  </ul>
+{% endmacro %}
+
+{# pick_url contains {row}, like for the search; without it a cover leads to More like this #}
+{% macro song_row(songs, pick_url=None) %}
+  <ul class="covers covers-scroll">
     {% for song in songs %}
-      <li class="card">
-        {{ cover(song, 500) }}
-        <div class="card-body">
-          <p class="song-name">{{ song.name }}</p>
-          <p class="muted">{{ song.artists }} · {{ song.year }}</p>
-          <p class="because"><span class="icon" aria-hidden="true">{{ song.because_icon or "graphic_eq" }}</span>{{ song.because }}</p>
-          {{ preview(song) }}
-        </div>
-      </li>
+      {{ cover_item(song, pick_url | replace('{row}', song.row|string) if pick_url else url_for('more_like_this', song=song.row)) }}
     {% endfor %}
   </ul>
+{% endmacro %}
+
+{# Instant start and For you: 3 slots that fill one by one (they are the only counter), then the search #}
+{% macro slots(picked, songs_to_start, endpoint) %}
+  {% set picked_rows = picked | map(attribute='row') | list %}
+  <ol class="slots" aria-label="Your songs, {{ picked|length }} of {{ songs_to_start }}">
+    {% for i in range(songs_to_start) %}
+      {% if i < picked|length %}
+        {% set song = picked[i] %}
+        {% set others = picked_rows | reject('equalto', song.row) | join(',') %}
+        <li class="slot filled">
+          {{ cover_img(song, 160) }}
+          <span class="slot-name">{{ song.name }}</span>
+          <span class="slot-artist">{{ song.artists }}</span>
+          <a class="remove" href="{{ url_for(endpoint, songs=others) if others else url_for(endpoint) }}" aria-label="Remove {{ song.name }}">
+            <span class="icon" aria-hidden="true">close</span></a>
+        </li>
+      {% else %}
+        <li class="slot{% if i == picked|length %} next{% endif %}"><span class="slot-number">{{ i + 1 }}</span></li>
+      {% endif %}
+    {% endfor %}
+  </ol>
 {% endmacro %}
