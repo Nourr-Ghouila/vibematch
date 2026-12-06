@@ -13,9 +13,9 @@ The project is in progress. Here is where each part stands:
 | Data loading and cleaning | Done |
 | Exploratory data analysis | Done |
 | More like this (audio similarity) and instant start | Done |
-| For you (collaborative filtering) | In progress: Last.fm listens matched to the catalog |
+| For you (collaborative filtering) | In progress: ALS trained and evaluated in notebook 06, not in the app yet |
 | Hybrid ranking, variety slider, explanations and feedback | Planned |
-| Evaluation against baselines | Planned |
+| Evaluation against baselines | In progress: ALS against random, popularity and audio cosine (precision, recall, NDCG@10) |
 | Web app (Flask) | In progress: More like this and Instant start work |
 | Insights | Planned |
 | Mood playlists | Planned (optional) |
