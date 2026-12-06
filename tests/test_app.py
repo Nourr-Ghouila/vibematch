@@ -1,4 +1,6 @@
 """The Flask pages, with the real app data (app/ is on GitHub) and Deezer replaced by a fake."""
+import re
+
 import pytest
 
 from src import deezer
@@ -42,7 +44,7 @@ def test_for_you_says_when_it_cannot_use_the_listens(client):
 
 
 def test_bad_song_numbers_in_the_url_are_ignored(client):
-    assert client.get("/for-you?songs=abc,99999999,-4,,34025").status_code == 200
+    assert client.get("/for-you?songs=abc,99999999,-4,,%C2%B2,34025").status_code == 200
     assert client.get("/more-like-this?song=99999999").status_code == 200
 
 
@@ -50,3 +52,42 @@ def test_live_search(client):
     assert client.get("/api/search?q=a").get_json() == []       # too short
     songs = client.get("/api/search?q=radiohead").get_json()
     assert songs and {"row", "name", "artists", "year"} <= set(songs[0])
+
+
+def test_health(client):
+    response = client.get("/health")
+    assert response.status_code == 200 and response.data == b"ok"
+
+
+def test_not_found_page(client):
+    response = client.get("/no-such-page")
+    assert b"Page not found" in response.data and b"Back to the home page" in response.data
+
+
+def test_an_unexpected_error_shows_a_short_message_and_logs_its_code(client, monkeypatch, caplog):
+    from app import server
+
+    def broken(*args, **kwargs):
+        raise RuntimeError("something broke")
+    monkeypatch.setattr(server.FOR_YOU, "recommend", broken)
+
+    response = client.get(f"/for-you?songs={KNOWN}")
+
+    assert response.status_code == 500
+    error_id = re.search(rb"Error ([0-9a-f]{6})", response.data).group(1).decode()
+    assert b"something broke" not in response.data       # the visitor never sees the details
+    assert f"Error {error_id}" in caplog.text and "something broke" in caplog.text
+
+
+def test_very_long_searches_are_cut(client, monkeypatch):
+    from app import server
+    searched = []
+    monkeypatch.setattr(server, "search", lambda text: searched.append(text) or ())
+
+    assert client.get("/api/search?q=" + "a" * 10_000).status_code == 200
+    assert len(searched[0]) == server.MAX_QUERY
+
+
+def test_other_http_errors_use_the_app_page(client):
+    response = client.post("/for-you")
+    assert response.status_code == 405 and b"Back to the home page" in response.data
