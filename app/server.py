@@ -33,6 +33,9 @@ app.logger.setLevel(logging.INFO)
 
 CATALOG = audio_similarity.load_catalog(APP_DIR / "catalog.parquet")
 SCALED, UNIT = audio_similarity.build_vectors(CATALOG)
+# what the app runs on (written by src/build_for_you_data.py), shown in small in the footer
+with open(APP_DIR / "model_info.json", encoding="utf-8") as info_file:
+    MODEL_INFO = json.load(info_file)
 # the ALS song vectors and the same-artist rule of notebook 08 (built by src/build_for_you_data.py)
 FOR_YOU = for_you.ForYou(APP_DIR / "for_you.npz", CATALOG, SCALED)
 
@@ -59,8 +62,8 @@ MENU = [
 
 @app.context_processor
 def add_menu():
-    """Every template gets the menu, so base.html can draw it."""
-    return {"menu": MENU}
+    """Every template gets the menu and the model description, so base.html can draw them."""
+    return {"menu": MENU, "model_info": MODEL_INFO}
 
 
 def deezer_infos(songs):
