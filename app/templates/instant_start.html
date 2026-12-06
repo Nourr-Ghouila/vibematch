@@ -9,7 +9,7 @@
 
   <section class="intro">
     <h2>Instant start</h2>
-    <p>New here? Pick {{ songs_to_start }} songs you like and get recommendations right away, with no listening history needed.</p>
+    <p>New here? Pick {{ songs_to_start }} songs you like and get songs that sound like them, right away.</p>
   </section>
 
   {% if picked %}
@@ -38,8 +38,12 @@
     <section aria-labelledby="results-title">
       <div class="section-head">
         <h3 id="results-title">Your first recommendations</h3>
-        <a class="button button-quiet" href="{{ url_for('instant_start') }}">
-          <span class="icon" aria-hidden="true">refresh</span>Start over</a>
+        <div class="actions">
+          <a class="button button-quiet" href="{{ url_for('for_you', songs=picked_text) }}">
+            <span class="icon" aria-hidden="true">favorite</span>See For you with these songs</a>
+          <a class="button button-quiet" href="{{ url_for('instant_start') }}">
+            <span class="icon" aria-hidden="true">refresh</span>Start over</a>
+        </div>
       </div>
       {{ song_grid(recommendations) }}
     </section>
