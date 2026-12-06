@@ -6,6 +6,7 @@
 - The 4 extra columns of the same-artist rule (year, duration_log, explicit, mode) are standardized
   on the whole catalog, like the 9 audio features already in app/catalog.parquet.
 """
+import json
 import os
 import sys
 
@@ -22,6 +23,8 @@ from src.for_you import visitor_vector
 INTERACTIONS_PATH = "data/processed/lastfm_interactions.parquet"
 CLEAN_PATH = "data/processed/data_clean.csv"
 OUTPUT_PATH = "app/for_you.npz"
+FAVORITES_PATH = "app/listener_favorites.json"
+N_FAVORITES = 40
 EXTRA_INPUTS = ["year", "duration_log", "explicit", "mode"]
 
 
@@ -76,5 +79,28 @@ def build():
     print(f"Saved {in_app.sum():,} song vectors and {kept.sum():,} rows of extra inputs to {OUTPUT_PATH} ({size:.1f} MB)")
 
 
+def save_listener_favorites(interactions, catalog):
+    """The songs with the most Last.fm listeners, one per artist: the suggestions of the For you page.
+
+    ALS knows them well, so a visitor who starts from them gets the listening-based recommendations.
+    """
+    kept = catalog[~catalog["is_spoken_word"].to_numpy()].reset_index(drop=True)
+    listeners = interactions.groupby("id")["user"].nunique().sort_values(ascending=False, kind="stable")
+    rows = pd.Series(kept.index, index=kept["id"]).reindex(listeners.index).dropna().astype(int)
+    artists = kept["artists"].str.strip("[]").str.split(", ").str[0].str.strip("'\"")
+    favorites = []
+    for song_id, row in rows.items():
+        if artists[row] in {song["artist"] for song in favorites}:
+            continue
+        favorites.append({"row": int(row), "name": kept.at[row, "name"], "artist": artists[row],
+                          "listeners": int(listeners[song_id])})
+        if len(favorites) == N_FAVORITES:
+            break
+    with open(FAVORITES_PATH, "w", encoding="utf-8") as file:
+        json.dump(favorites, file, ensure_ascii=False, indent=1)
+    print(f"Saved the {len(favorites)} songs with the most listeners to {FAVORITES_PATH}")
+
+
 if __name__ == "__main__":
     build()
+    save_listener_favorites(pd.read_parquet(INTERACTIONS_PATH), pd.read_csv(CLEAN_PATH))

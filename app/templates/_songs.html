@@ -58,11 +58,27 @@
 
 {# pick_url contains {row}, like for the search; without it a cover leads to More like this #}
 {% macro song_row(songs, pick_url=None) %}
-  <ul class="covers covers-scroll">
-    {% for song in songs %}
-      {{ cover_item(song, pick_url | replace('{row}', song.row|string) if pick_url else url_for('more_like_this', song=song.row)) }}
+  <div class="scroller" data-scroller>
+    <ul class="covers covers-scroll" data-scroll-list>
+      {% for song in songs %}
+        {{ cover_item(song, pick_url | replace('{row}', song.row|string) if pick_url else url_for('more_like_this', song=song.row)) }}
+      {% endfor %}
+    </ul>
+    <button class="scroll-arrow scroll-prev" type="button" data-scroll="-1" aria-label="Previous songs" hidden>
+      <span class="icon" aria-hidden="true">chevron_left</span></button>
+    <button class="scroll-arrow scroll-next" type="button" data-scroll="1" aria-label="Next songs" hidden>
+      <span class="icon" aria-hidden="true">chevron_right</span></button>
+  </div>
+{% endmacro %}
+
+{# decade filters: links that reload the page with ?decade=, kept with the other parameters #}
+{% macro decade_filters(endpoint, decades, decade, params={}) %}
+  <nav class="filters" aria-label="Decades">
+    <a href="{{ url_for(endpoint, **params) }}#start" {% if not decade %}aria-current="true"{% endif %}>All</a>
+    {% for d in decades %}
+      <a href="{{ url_for(endpoint, decade=d, **params) }}#start" {% if decade == d %}aria-current="true"{% endif %}>{{ d if d >= 2000 else d % 100 }}s</a>
     {% endfor %}
-  </ul>
+  </nav>
 {% endmacro %}
 
 {# Instant start and For you: 3 slots that fill one by one (they are the only counter), then the search #}
@@ -74,14 +90,16 @@
         {% set song = picked[i] %}
         {% set others = picked_rows | reject('equalto', song.row) | join(',') %}
         <li class="slot filled">
-          {{ cover_img(song, 160) }}
+          {{ cover_img(song, 96) }}
           <span class="slot-name">{{ song.name }}</span>
           <span class="slot-artist">{{ song.artists }}</span>
           <a class="remove" href="{{ url_for(endpoint, songs=others) if others else url_for(endpoint) }}" aria-label="Remove {{ song.name }}">
             <span class="icon" aria-hidden="true">close</span></a>
         </li>
       {% else %}
-        <li class="slot{% if i == picked|length %} next{% endif %}"><span class="slot-number">{{ i + 1 }}</span></li>
+        <li class="slot{% if i == picked|length %} next{% endif %}">
+          <span class="icon" aria-hidden="true">add</span><span class="slot-number">{{ i + 1 }}</span>
+        </li>
       {% endif %}
     {% endfor %}
   </ol>
