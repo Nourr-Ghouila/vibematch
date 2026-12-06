@@ -8,18 +8,28 @@ The catalog and its vectors are loaded once when the server starts and shared by
 The recommendation code itself is in src/audio_similarity.py, the same as in notebook 04.
 """
 import json
+import logging
 import re
+import secrets
 import threading
 import time
 from functools import lru_cache
 from pathlib import Path
 
 from flask import Flask, jsonify, render_template, request
+from flask.logging import default_handler
+from werkzeug.exceptions import HTTPException
 
 from src import audio_similarity, deezer, for_you
 
 APP_DIR = Path(__file__).parent
 app = Flask(__name__)
+
+# the app's log lines get the time (UTC), so an error code from the 500 page can be found in the Render logs
+log_format = logging.Formatter("%(asctime)s %(levelname)s %(message)s")
+log_format.converter = time.gmtime
+default_handler.setFormatter(log_format)
+app.logger.setLevel(logging.INFO)
 
 CATALOG = audio_similarity.load_catalog(APP_DIR / "catalog.parquet")
 SCALED, UNIT = audio_similarity.build_vectors(CATALOG)
@@ -28,6 +38,7 @@ FOR_YOU = for_you.ForYou(APP_DIR / "for_you.npz", CATALOG, SCALED)
 
 N_RECOMMENDATIONS = 9
 SONGS_TO_START = 3
+MAX_QUERY = 100  # longer searches are cut: no song title or artist name is that long
 # under this similarity, the 3 songs sound very different and the average profile forgets one of them
 # (Billie Jean, Shape of You and Blinding Lights: -0.01, notebook 04, section 5)
 SPREAD_WARNING = 0.2
@@ -103,11 +114,17 @@ def search(text):
                  in zip(matches.index, matches["name"], matches["artist_names"], matches["year"]))
 
 
+def read_query():
+    return request.args.get("q", "")[:MAX_QUERY].strip()
+
+
 def read_rows(text, limit):
     """Reads "12,45,7" from the URL into valid catalog rows, without duplicates, ignoring anything else."""
     rows = []
     for part in text.split(","):
-        if part.strip().isdigit() and int(part) < len(CATALOG) and int(part) not in rows:
+        part = part.strip()
+        # only 0-9: isdigit() also accepts characters like "²" that int() refuses
+        if re.fullmatch(r"[0-9]{1,7}", part) and int(part) < len(CATALOG) and int(part) not in rows:
             rows.append(int(part))
     return rows[:limit]
 
@@ -141,7 +158,7 @@ def home():
 
 @app.route("/more-like-this")
 def more_like_this():
-    query = request.args.get("q", "").strip()
+    query = read_query()
     chosen = read_rows(request.args.get("song", ""), limit=1)
 
     matches, chosen_song, recommendations = [], None, []
@@ -158,7 +175,7 @@ def more_like_this():
 
 @app.route("/instant-start")
 def instant_start():
-    query = request.args.get("q", "").strip()
+    query = read_query()
     picked = read_rows(request.args.get("songs", ""), limit=SONGS_TO_START)
 
     matches, recommendations, spread_warning = [], [], False
@@ -180,7 +197,7 @@ REASON_ICONS = {"More from": "person", "Played by": "group", "Close in": "graphi
 
 @app.route("/for-you", endpoint="for_you")
 def for_you_page():
-    query = request.args.get("q", "").strip()
+    query = read_query()
     picked = read_rows(request.args.get("songs", ""), limit=SONGS_TO_START)
 
     matches, recommendations, uses_listens = [], [], True
@@ -199,5 +216,28 @@ def for_you_page():
 @app.route("/api/search")
 def api_search():
     """Live suggestions while the visitor types (used by static/js/app.js)."""
-    query = request.args.get("q", "").strip()
+    query = read_query()
     return jsonify(list(search(query.lower())) if len(query) >= 2 else [])
+
+
+@app.route("/health")
+def health():
+    """For Render and tests/check_live.py: answers as soon as the app is loaded, without calling Deezer."""
+    return "ok", 200, {"Content-Type": "text/plain"}
+
+
+@app.errorhandler(HTTPException)
+def http_error(error):
+    """404, 405...: the same page as the rest of the app instead of the default one."""
+    if error.code == 404:
+        return render_template("error.html", title="Page not found", message="This page doesn't exist."), 404
+    return render_template("error.html", title=error.name, message="This request can't be answered."), error.code
+
+
+@app.errorhandler(Exception)
+def server_error(error):
+    """Any unexpected error: the visitor gets a short message with a code, the logs get the full error with that code."""
+    error_id = secrets.token_hex(3)
+    app.logger.error("Error %s on %s", error_id, request.full_path, exc_info=error)
+    return render_template("error.html", title="Something went wrong",
+                           message=f"Please try again in a moment. Error {error_id}"), 500

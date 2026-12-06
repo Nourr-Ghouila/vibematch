@@ -363,3 +363,7 @@ audio { width: 100%; height: 42px; }
   color: var(--muted);
   font-size: 0.85rem;
 }
+
+/* 404 and 500: the title, one line and the way back */
+.error-page { padding: 2rem 0 4rem; }
+.error-page h1 { margin-bottom: 0.4rem; }
