@@ -58,6 +58,6 @@ The catalog stops in 2020 and the Last.fm listens go from 2005 to 2009, for abou
 
 ## Project status
 
-Done: data cleaning and analysis, More like this, Instant start, For you, and the evaluation against baselines. Future work: listening sessions and tags as extra signals, mood search, a variety slider.
+Done: data cleaning and analysis, More like this, Instant start, For you, the evaluation against baselines, and the clustering of the songs into 25 sound groups ([notebook 10](notebooks/10_clustering.ipynb)). Planned: mood playlists in the app, built on those clusters. Future work: listening sessions and tags as extra signals, mood search, a variety slider.
 
 Nour Ghouila
