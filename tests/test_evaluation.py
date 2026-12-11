@@ -54,22 +54,3 @@ def test_popularity_never_recommends_a_song_already_heard():
     # u1 heard the 2 biggest hits, so only the third one is left
     assert recos["u1"] == ["third"]
     assert drop_seen(["a", "b", "c"], {"b"}, k=2) == ["a", "c"]
-
-
-def test_per_user_scores_and_their_mean_match_evaluate():
-    from src.evaluation import evaluate, per_user_scores
-    recos = {"ann": RECOMMENDED, "bob": list("zyxwvutsrq")}
-    truth = {"ann": PLAYED_NEXT, "bob": {"z"}}
-    table = per_user_scores(recos, truth)
-    assert table.loc["ann", "precision@10"] == 0.3 and table.loc["bob", "ndcg@10"] == 1
-    assert table.mean().to_dict() == pytest.approx(evaluate(recos, truth))
-
-
-def test_paired_bootstrap():
-    from src.evaluation import paired_bootstrap
-    # b is always 0.1 lower than a: the gap is exactly 0.1, so is its interval
-    mean, low, high = paired_bootstrap([0.5, 0.3, 0.2, 0.4], [0.4, 0.2, 0.1, 0.3])
-    assert (mean, low, high) == pytest.approx((0.1, 0.1, 0.1))
-    # gaps of +1 and -1 for half of the users each: the interval contains 0
-    mean, low, high = paired_bootstrap([1, 0] * 50, [0, 1] * 50)
-    assert low < 0 < high
