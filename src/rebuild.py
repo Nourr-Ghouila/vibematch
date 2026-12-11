@@ -1,6 +1,6 @@
 """Rebuilds the whole project from the raw data, in order.
 
-    python src/rebuild.py                  (notebooks 01 to 08, then the app files)
+    python src/rebuild.py                  (notebooks 01 to 10, then the app files)
     python src/rebuild.py --app-only       (only the app files, when data/processed/ is already there)
     python src/rebuild.py --skip 07        (leaves out notebook 07, the PyTorch try, about 1 hour)
 
