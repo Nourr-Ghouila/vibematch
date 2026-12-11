@@ -33,6 +33,26 @@ def evaluate(recommendations, test_sets, k=K):
     return dict(zip([f"precision@{k}", f"recall@{k}", f"ndcg@{k}"], np.mean(scores, axis=0)))
 
 
+def per_user_scores(recommendations, test_sets, k=K):
+    """The 3 metrics for each user (one row per user), to compare methods user by user (bootstrap)."""
+    import pandas as pd
+    rows = {user: (*precision_recall_at_k(recommendations[user], relevant, k), ndcg_at_k(recommendations[user], relevant, k))
+            for user, relevant in test_sets.items()}
+    return pd.DataFrame.from_dict(rows, orient="index", columns=[f"precision@{k}", f"recall@{k}", f"ndcg@{k}"])
+
+
+def paired_bootstrap(a, b, n_resamples=2000, seed=0):
+    """95% interval of mean(a - b), drawing the users again with replacement.
+
+    a and b are the scores of two methods for the same users, in the same order. If the interval
+    does not contain 0, the gap is not just the luck of which users happen to be in the test.
+    """
+    gaps = np.asarray(a, dtype=float) - np.asarray(b, dtype=float)
+    draws = np.random.default_rng(seed).integers(0, len(gaps), size=(n_resamples, len(gaps)))
+    means = gaps[draws].mean(axis=1)
+    return gaps.mean(), np.percentile(means, 2.5), np.percentile(means, 97.5)
+
+
 def drop_seen(ranked_songs, seen, k=K):
     return [song for song in ranked_songs if song not in seen][:k]
 
