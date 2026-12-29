@@ -17,6 +17,7 @@ implicit==0.7.3
 
 # NLP et recherche vectorielle
 sentence-transformers==6.3.0
+model2vec==0.13.0          # mood search (notebook 12 and the app)
 faiss-cpu==1.16.0
 
 # Deep learning et audio

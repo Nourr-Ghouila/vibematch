@@ -402,6 +402,10 @@ main { padding-top: 2rem; padding-bottom: 5rem; }
 .filters a:hover { color: var(--text); }
 .filters a[aria-current="true"] { color: var(--accent); border-color: var(--accent); background: var(--accent-soft); }
 
+/* mood page: under the 8 first groups, a plain link to see the 25 */
+.show-all { display: inline-block; margin-top: 0.75rem; font-size: 0.85rem; color: var(--muted); text-underline-offset: 4px; }
+.show-all:hover { color: var(--text); }
+
 /* More like this: one song at the center, its big cover and its sound profile */
 .chosen {
   display: grid;
