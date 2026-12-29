@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% from "_songs.html" import song_grid %}
+
+{% block title %}{{ group_name | capitalize if group_name else "Mood" }}{% endblock %}
+
+{% block content %}
+  <section class="page-head">
+    <h1>Mood</h1>
+    {# its own small form, not search_box: we look for a mood, so no song suggestions while typing #}
+    <form class="search" action="{{ url_for('mood') }}" method="get" role="search">
+      <label for="mood-input" class="visually-hidden">Describe a mood in English</label>
+      <div class="search-field">
+        <input id="mood-input" name="q" type="search" value="{{ query }}" maxlength="100" autocomplete="off"
+               placeholder="Describe a mood in English">
+        <button class="search-submit" type="submit" aria-label="Search"><span class="icon" aria-hidden="true">search</span></button>
+      </div>
+    </form>
+  </section>
+
+  {% if query and not group_name %}
+    <p class="notice">I didn't find a mood in that. The search only understands English for now, so try something like "calm music to fall asleep".</p>
+  {% endif %}
+
+  {% if songs %}
+    <section class="section" aria-labelledby="results-title">
+      <h2 id="results-title" class="section-title">{{ "Closest sound group:" if query else "Sound group:" }} {{ group_name }}</h2>
+      {{ song_grid(songs) }}
+    </section>
+  {% endif %}
+
+  <section id="groups" class="section" aria-labelledby="groups-title">
+    <h2 id="groups-title" class="section-title">{{ "Or try another group" if songs else "Or start from a group" }}</h2>
+    <nav class="filters" aria-label="Sound groups">
+      {% for number, name in groups %}
+        <a href="{{ url_for('mood', group=number, groups='all' if show_all else None) }}"
+           {% if number == group %}aria-current="true"{% endif %}>{{ name }}</a>
+      {% endfor %}
+    </nav>
+    {% if not show_all %}
+      <a class="show-all" href="{{ url_for('mood', groups='all', group=group if not query else None, q=query or None) }}#groups">Show all {{ total_groups }} groups</a>
+    {% endif %}
+  </section>
+{% endblock %}

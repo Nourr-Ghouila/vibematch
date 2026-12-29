@@ -24,7 +24,9 @@ CHECKS = [
     (f"/for-you?songs={TWO_KNOWN}", 200, LISTENS, NO_LISTENS),
     (f"/for-you?songs={UNKNOWN}", 200, NO_LISTENS, None),
     ("/api/search?q=radiohead", 200, "Radiohead", None),
-    ("/mood", 404, None, None),
+    ("/mood?q=sad songs to cry to", 200, "sad acoustic ballads", None),
+    ("/mood?q=train tickets to paris", 200, "only understands English", None),
+    ("/mood?group=1", 200, "calm jazz and piano instrumentals", None),
     ("/genre", 404, None, None),
     ("/insights", 404, None, None),
 ]

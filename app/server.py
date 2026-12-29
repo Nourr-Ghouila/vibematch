@@ -20,7 +20,7 @@ from flask import Flask, jsonify, render_template, request
 from flask.logging import default_handler
 from werkzeug.exceptions import HTTPException
 
-from src import audio_similarity, deezer, for_you
+from src import audio_similarity, deezer, for_you, mood_search
 
 APP_DIR = Path(__file__).parent
 app = Flask(__name__)
@@ -38,6 +38,9 @@ with open(APP_DIR / "model_info.json", encoding="utf-8") as info_file:
     MODEL_INFO = json.load(info_file)
 # the ALS song vectors and the same-artist rule of notebook 08 (built by src/build_for_you_data.py)
 FOR_YOU = for_you.ForYou(APP_DIR / "for_you.npz", CATALOG, SCALED)
+# the mood search of notebook 12: a small English text model (saved in app/mood_model, so no download)
+# and the 25 sound groups of notebook 10; it adds about 75 MB of memory
+MOOD = mood_search.MoodSearch(APP_DIR / "mood_model", APP_DIR / "song_clusters.json", CATALOG)
 
 N_RECOMMENDATIONS = 8  # one row of 8 covers on a computer
 SONGS_TO_START = 3
@@ -57,6 +60,7 @@ MENU = [
     ("more_like_this", "More like this", "graphic_eq"),
     ("instant_start", "Instant start", "bolt"),
     ("for_you", "For you", "favorite"),
+    ("mood", "Mood", "mood"),
 ]
 
 
@@ -313,6 +317,39 @@ def for_you_page():
                            starters=[song for song in favorite_covers() if song["row"] not in picked][:STARTERS],
                            songs_to_start=SONGS_TO_START, uses_listens=uses_listens,
                            recommendations=recommendations, same_artist=same_artist, discoveries=discoveries)
+
+
+# the 8 groups shown first on the mood page: sad, dance, jazz, rap, cheerful, melancholic, rock and quiet,
+# so a visitor sees the range of moods before opening the 25
+MOOD_STARTERS = [18, 15, 1, 17, 4, 23, 12, 8]
+
+
+def read_group():
+    """Reads ?group= from the URL: a group number from 0 to 24, or None for anything else."""
+    group = request.args.get("group", type=int)
+    return group if group is not None and 0 <= group < len(MOOD.names) else None
+
+
+@app.route("/mood")
+def mood():
+    """Mood search: a mood in English words (?q=), or one of the 25 sound groups (?group=)."""
+    query = read_query()
+    group = None if query else read_group()
+    show_all = request.args.get("groups") == "all"
+
+    rows = []
+    if query:
+        # group is None when the words are too far from every group name (the page then says so)
+        group, _, rows = MOOD.search(query, n=N_RECOMMENDATIONS)
+    elif group is not None:
+        rows = MOOD.songs_of(group, N_RECOMMENDATIONS)
+
+    shown_groups = range(len(MOOD.names)) if show_all else MOOD_STARTERS
+    return render_template("mood.html", query=query, group=group,
+                           group_name=MOOD.names[group] if group is not None else None,
+                           songs=song_details(rows),
+                           groups=[(number, MOOD.names[number]) for number in shown_groups],
+                           show_all=show_all, total_groups=len(MOOD.names))
 
 
 @app.route("/api/search")

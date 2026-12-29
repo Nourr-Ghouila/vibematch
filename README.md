@@ -15,10 +15,13 @@ You can pick a song and get others that sound like it, or choose three songs you
 - More like this: pick any song and get eight that sound close to it, with a 30-second preview.
 - Instant start: choose three songs you like and get recommendations right away, no account needed.
 - For you: picks based on what people with a similar taste listen to.
+- Mood: describe a mood in English ("sad songs to cry to") and get songs from the closest of 25 sound groups.
 
 ## How it works
 
 More like this ranks songs by cosine similarity on standardized audio features (energy, acousticness, tempo, valence...). For you uses ALS, a matrix factorization model for implicit feedback. A visitor only gives three songs, so I compute their taste vector on the fly from the ALS song vectors and blend it with a same-artist rule, with a weight learned on a validation split.
+
+Mood uses [minishlab/potion-base-8M](https://huggingface.co/minishlab/potion-base-8M), a small pretrained text model from Hugging Face (model2vec, MIT license). It's saved in `app/mood_model/` with its model card, so the server never downloads it. It turns the query and the names of the 25 sound groups into vectors, and the closest name gives the group. The model is a table of word vectors, so it runs with NumPy only, adds about 75 MB of memory and answers in under 1 ms. A multilingual model understood French much better but needed about 460 MB, more than the free server has.
 
 I also tried a small PyTorch network that learns song vectors from songs played together. I set the bar it had to clear before training it, it didn't, so it stayed in the notebooks.
 
@@ -39,6 +42,8 @@ I checked these gaps with a paired bootstrap on the users ([notebook 09](noteboo
 
 The more songs you give, the better it gets: 0.099 with 1 song (worse than the hits), 0.141 with 3, 0.162 with 5 and 0.199 with 10.
 
+For Mood there's no listening data to test on, so I wrote 20 requests in English and French with a rule on the audio features or the tags for each one, before running anything ([notebook 12](notebooks/12_mood_search.ipynb)). In English it gets 0.505 NDCG@10 against 0.083 for the most popular songs, a clear gap, but it isn't clearly better than a keyword match on the group names (0.348, the interval of the gap touches 0). In French it doesn't work yet: 8 queries out of 20 are understood. By hand, 17 of the 35 songs I checked fit the request. The search goes by sound, not genre, so two Christmas carols come up for calm requests like piano jazz or music to fall asleep.
+
 ## Measuring it with real users
 
 The offline numbers only tell me the model finds songs people played later. With real visitors, I would follow three things: how often they click a recommended song, how long they listen to its 30-second preview, and how many songs they skip after a few seconds. The app doesn't record any of this yet.
@@ -49,7 +54,7 @@ A visitor's taste is computed from their three songs when they arrive, so new vi
 
 ## Tech stack
 
-Python, pandas, NumPy, scikit-learn, implicit, PyTorch, Flask, Deezer API, Render.
+Python, pandas, NumPy, scikit-learn, implicit, PyTorch, Hugging Face (model2vec), Flask, Deezer API, Render.
 
 ## Commands to run it
 
@@ -70,10 +75,10 @@ To rebuild everything from the raw data, put the [Spotify dataset](https://www.k
 
 ## Data and limitations
 
-The catalog stops in 2020 and the Last.fm listens go from 2005 to 2009, for about 1,000 users. Both lean towards popular songs. Because of those dates, For you also leans towards the 2000s: 45% of its picks come from the decade of your songs, while Last.fm users played 33% of their next songs in that decade. The cleaning and the evaluation are detailed in the [notebooks](notebooks/).
+The catalog stops in 2020 and the Last.fm listens go from 2005 to 2009, for about 1,000 users. Both lean towards popular songs. Because of those dates, For you also leans towards the 2000s: 45% of its picks come from the decade of your songs, while Last.fm users played 33% of their next songs in that decade. Mood only understands English, and its group names come from the same audio features as the rules I test it with, so its score is partly circular. The cleaning and the evaluation are detailed in the [notebooks](notebooks/).
 
 ## Project status
 
-Done: data cleaning and analysis, More like this, Instant start, For you, the evaluation against baselines and its robustness checks, the clustering of the songs into 25 sound groups ([notebook 10](notebooks/10_clustering.ipynb)), and the GOMYCODE recommendation lab redone on the project's own data and rules ([notebook 11](notebooks/11_recommendation_lab.ipynb)). Planned: mood playlists in the app, built on those clusters. Future work: let visitors add up to 10 songs, listening sessions and tags as extra signals, mood search, a variety slider.
+Done: data cleaning and analysis, More like this, Instant start, For you, the evaluation against baselines and its robustness checks, the clustering of the songs into 25 sound groups ([notebook 10](notebooks/10_clustering.ipynb)), the GOMYCODE recommendation lab redone on the project's own data and rules ([notebook 11](notebooks/11_recommendation_lab.ipynb)), and Mood. Future work: let visitors add up to 10 songs, listening sessions and tags as extra signals, Mood in French, a variety slider.
 
 Nour Ghouila

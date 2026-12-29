@@ -24,12 +24,13 @@ def client():
     "/", "/more-like-this", "/instant-start", "/for-you",
     "/more-like-this?q=radiohead", "/more-like-this?song=34025",
     f"/instant-start?songs={KNOWN}", f"/for-you?songs={KNOWN}", f"/for-you?songs={TWO_KNOWN}", f"/for-you?songs={UNKNOWN}",
+    "/mood", "/mood?q=sad songs to cry to", "/mood?group=1", "/mood?groups=all", "/mood?group=99", "/mood?group=abc",
 ])
 def test_every_page_answers(client, url):
     assert client.get(url).status_code == 200
 
 
-@pytest.mark.parametrize("url", ["/mood", "/genre", "/insights", "/no-such-page"])
+@pytest.mark.parametrize("url", ["/genre", "/insights", "/no-such-page"])
 def test_removed_pages_are_not_found(client, url):
     assert client.get(url).status_code == 404
 
