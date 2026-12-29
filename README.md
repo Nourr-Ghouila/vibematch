@@ -39,6 +39,14 @@ I checked these gaps with a paired bootstrap on the users ([notebook 09](noteboo
 
 The more songs you give, the better it gets: 0.099 with 1 song (worse than the hits), 0.141 with 3, 0.162 with 5 and 0.199 with 10.
 
+## Measuring it with real users
+
+The offline numbers only tell me the model finds songs people played later. With real visitors, I would follow three things: how often they click a recommended song, how long they listen to its 30-second preview, and how many songs they skip after a few seconds. The app doesn't record any of this yet.
+
+To check that For you is worth it, I would run an A/B test: each new visitor is randomly given either For you or the most popular songs, and I compare the listening time per visitor between the two groups. I would fix the number of visitors before starting, so I don't stop the test as soon as one side looks better.
+
+A visitor's taste is computed from their three songs when they arrive, so new visitors don't need a new model. I would retrain ALS for new songs, which have no vector until people listen to them, and when tastes change. Once a week would be enough to start, and I would only put the new model online if it does at least as well as the old one on the latest listens.
+
 ## Tech stack
 
 Python, pandas, NumPy, scikit-learn, implicit, PyTorch, Flask, Deezer API, Render.
